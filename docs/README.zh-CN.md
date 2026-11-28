@@ -57,6 +57,19 @@ irm https://raw.githubusercontent.com/CHANPAJN/antigravity-langpack/main/install
 请阅读 https://github.com/CHANPAJN/antigravity-langpack/blob/main/AI_INSTALL.md 并帮我安装激活 Antigravity 简体中文语言包（zh-CN）。
 ```
 
+<details>
+<summary><b>可选：Windows 懒人一步配齐（多语种界面 + 进程外零注入 HUD 监控）</b></summary>
+
+如果你在 Windows 上还需要实时查看上下文占比、缓存命中率与 7 日 Token 账本，可复制以下组合口令让智能体一并从源码编译启用外置悬浮窗：
+
+```text
+请帮我一步配齐 Antigravity 界面语言包与外置监控悬浮窗：
+1) 按 https://github.com/CHANPAJN/antigravity-langpack/blob/main/AI_INSTALL.md 安装简体中文语言包（zh-CN，或保留英文技术词版 zh-SG）；
+2) 按 https://github.com/CHANPAJN/antigravity-hud/blob/main/AI_INSTALL.md 快速审阅 src/ 下的明文 C# 源码，再用 Windows 自带 csc.exe 本地编译启动 Antigravity HUD。
+```
+
+</details>
+
 **源码克隆安装**
 
 ```bash
@@ -90,6 +103,15 @@ node cli.mjs uninstall       # 卸载服务并立即无损恢复原版英文界�
 - **DOM 隔离、按需上下文菜单与 `WeakMap` 还原**：严格跳过 Monaco 代码编辑器、左侧文件树、顶部代码标签页、用户自定义目录/分组/分支名、集成终端、代码块与插件原生文档，同时精准覆盖系统通知气泡与瞬时触发的上下文菜单（待机与流式输出零额外开销）；通过 `WeakMap` 保存原始文本节点，切换语言或切回英文时内存级直接还原。
 - **冷启动端口补参（`autoRelaunchCdp: true`）**：Windows 自动为桌面与任务栏快捷方式补齐调试端口参数；若从 `antigravity-ide://` 协议链接或自定义代理脚本裸启动未带调试口，仅在进程刚启动 `<15s` 且无近期对话写入时自动继承原代理变量与启动参数、发送温和关闭请求（`CloseMainWindow` / `SIGTERM`，绝不使用 `-Force` 或 `SIGKILL` 强杀）并带参重开一次，可在 `dict/config.json` 中设为 `false` 关闭。
 - **默认零采集与零越界配置**：`collectUntranslated`、`autoSyncAi`、`syncAiOutputLang` 默认全部为 `false`，默认安装不修改 `~/.gemini/config/` 下的任何规则或技能文件。
+
+## 配套轻量工具（按需独立选装）
+
+官方客户端迭代频繁，且正逐步补齐原生对话分叉与步骤面板。我们将语言层与监控层物理拆开——不挂请求拦截、不碰账号凭据、客户端升级不白屏失效：
+
+| 独立工具 | 定位与边界说明 |
+| :--- | :--- |
+| **[antigravity-hud](https://github.com/CHANPAJN/antigravity-hud)** | Windows 原生约 `236KB` 任务栏/窗口磁吸悬浮胶囊（系统自带 `csc.exe` 本地编译）。连 CDP 调试口都不碰，纯离线只读日志看上下文占比、缓存命中率、7 日账本与斜杠指令，客户端任意升级永不失效。 |
+| **[chrome-live-for-antigravity](https://github.com/CHANPAJN/chrome-live-for-antigravity)** | 零依赖原版 Chrome 登录态桥接与 `0-Token` 实时画面 MCP 插件。 |
 
 ## 预置词库（15 套 × 2,893 条，覆盖设置全子项、斜杠命令与内置技能说明、插件市场与 Swarm 看板）
 

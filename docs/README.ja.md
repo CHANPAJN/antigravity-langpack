@@ -54,6 +54,19 @@ $env:AGY_LANG='ja'; irm https://raw.githubusercontent.com/CHANPAJN/antigravity-l
 https://github.com/CHANPAJN/antigravity-langpack/blob/main/AI_INSTALL.md を読んで、Antigravity を日本語化（ja）してください。
 ```
 
+<details>
+<summary><b>オプション（Windows）：一括セットアップ（多言語 UI + プロセス外・非侵襲 HUD モニター）</b></summary>
+
+Windows 環境でコンテキスト使用率・キャッシュヒット率・7日間トークン台帳もリアルタイム確認したい場合は、以下のプロンプトで外部 HUD も同時にソースからビルドできます：
+
+```text
+以下の手順で Antigravity の日本語化と外部 HUD モニターをまとめてセットアップしてください：
+1) https://github.com/CHANPAJN/antigravity-langpack/blob/main/AI_INSTALL.md に従い、日本語パック（ja）をインストールして有効化する。
+2) https://github.com/CHANPAJN/antigravity-hud/blob/main/AI_INSTALL.md に従い、src/ 配下の平文 C# ソースを確認した上で Windows 標準の csc.exe で Antigravity HUD をローカルビルド・起動する。
+```
+
+</details>
+
 **手動クローン**
 
 ```bash
@@ -79,6 +92,15 @@ node cli.mjs uninstall       # アンインストールと英語 UI への即時
 - **非改変イベント駆動**：`127.0.0.1` の永続 CDP WebSocket（`Page.frameNavigated` / `Runtime.bindingCalled`、待機時 CPU 約 `0.0%`）のみで動作し、本体ファイルを一切書き換えません。
 - **DOM 分離と `WeakMap` 復元**：Monaco エディタ・ターミナル・コードブロック・チャット本文には干渉せず、`WeakMap` により再起動なしで即時復元します。
 - **オプトイン設計**：未翻訳語収集・自動 AI 翻訳・AI 言語ルール同期はすべてデフォルト `false` です。起動時ポート付与（`autoRelaunchCdp`）は起動直後 15 秒未満の新規プロセスにのみ通常の終了要求（強制終了なし）を行います。
+
+## 関連軽量ツール（任意・個別導入）
+
+公式クライアントは更新頻度が高く、会話の分岐やステップパネルなどのネイティブ機能も順次追加されています。UI 翻訳層と監視層を物理的に分離することで、通信フックや認証情報への干渉を避け、クライアント更新時の白画面や機能停止を防ぎます。
+
+| ツール | 概要と設計境界 |
+| :--- | :--- |
+| **[antigravity-hud](https://github.com/CHANPAJN/antigravity-hud)** | Windows ネイティブ約 `236KB` のタスクバー／ウィンドウ吸着型フローティングカプセル（標準 `csc.exe` でビルド）。CDP デバッグポートすら使わず、ローカルログのオフライン読み取りのみでコンテキスト使用率・キャッシュヒット率・7日間台帳・スラッシュコマンドを表示し、本体アップデートで壊れません。 |
+| **[chrome-live-for-antigravity](https://github.com/CHANPAJN/chrome-live-for-antigravity)** | 依存ゼロでログイン済み Chrome を連携する MV3 ブリッジ＆ `0-Token` ライブプレビュー MCP プラグイン。 |
 
 ## ライセンス
 

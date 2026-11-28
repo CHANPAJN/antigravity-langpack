@@ -54,6 +54,19 @@ $env:AGY_LANG='zh-TW'; irm https://raw.githubusercontent.com/CHANPAJN/antigravit
 請閱讀 https://github.com/CHANPAJN/antigravity-langpack/blob/main/AI_INSTALL.md 並幫我安裝啟用 Antigravity 繁體中文語言包（zh-TW）。
 ```
 
+<details>
+<summary><b>選用：Windows 一步配齊（多語系介面 + 處理程序外零注入 HUD 監控）</b></summary>
+
+若你在 Windows 上同時需要即時檢視上下文佔比、快取命中率與 7 日 Token 帳本，可複製以下組合指令交由 Agent 一併從原始碼編譯啟用外置懸浮膠囊：
+
+```text
+請幫我一步配齊 Antigravity 繁體中文介面與外置監控懸浮窗：
+1) 依 https://github.com/CHANPAJN/antigravity-langpack/blob/main/AI_INSTALL.md 安裝啟用繁體中文語言包（zh-TW）；
+2) 依 https://github.com/CHANPAJN/antigravity-hud/blob/main/AI_INSTALL.md 檢閱 src/ 下的明文 C# 原始碼，並以 Windows 內建 csc.exe 本機編譯啟動 Antigravity HUD。
+```
+
+</details>
+
 **原始碼安裝**
 
 ```bash
@@ -79,6 +92,15 @@ node cli.mjs uninstall       # 解除安裝並還原原版英文介面
 - **零修改掛載**：透過 `127.0.0.1` 單一持久化 CDP WebSocket 事件驅動（閒置 CPU 約 `0.0%`），不修改 `app.asar` 與安裝目錄，常規更新免重打修補程式。
 - **DOM 隔離與無損還原**：嚴格略過程式碼編輯器、終端機與對話內容，以 `WeakMap` 實現免重啟即時切換與還原。
 - **預設全關**：`collectUntranslated`、`autoSyncAi`、`syncAiOutputLang` 預設皆為 `false`，不擅自改動 `~/.gemini/config/`；冷啟動除錯埠補參（`autoRelaunchCdp`）僅對剛啟動 `<15s` 且無近期寫入之新處理程序發送溫和關閉請求（絕不使用強制終止）。
+
+## 配套輕量工具（按需獨立選裝）
+
+官方用戶端更新頻繁，且正逐步補齊原生對話分支與步驟面板。將語言層與監控層實體拆開，不掛載請求攔截、不觸碰帳號憑證，用戶端升級不會白畫面或失效：
+
+| 獨立工具 | 定位與設計邊界 |
+| :--- | :--- |
+| **[antigravity-hud](https://github.com/CHANPAJN/antigravity-hud)** | Windows 原生約 `236KB` 工作列／視窗磁吸懸浮膠囊（內建 `csc.exe` 本機編譯）。連 CDP 除錯埠都不碰，純離線唯讀日誌檢視上下文佔比、快取命中率、7 日帳本與斜線指令，用戶端任意升級皆不失效。 |
+| **[chrome-live-for-antigravity](https://github.com/CHANPAJN/chrome-live-for-antigravity)** | 零相依性原版 Chrome 登入態橋接與 `0-Token` 即時畫面預覽 MCP 外掛。 |
 
 ## 授權條款
 

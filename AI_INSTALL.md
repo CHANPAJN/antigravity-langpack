@@ -45,3 +45,10 @@ This guide allows any AI coding agent (**Google Antigravity, Claude Code, Codex,
    - Do **not** pass `--auto-sync` or `--with-skill` unless the user explicitly asks for them.
 3. **Verify Status & Report:**
    Run `node cli.mjs status` and tell the user they can switch among all 15 locales and original English anytime via **`Settings → Appearance → Display Language`** (or `node cli.mjs uninstall` to restore original English).
+
+---
+
+## Optional Companion (Windows, Strictly User-Requested Only)
+
+- **Default rule:** Install **only** `antigravity-langpack`. Never download, clone, or install any other repository unless the user's prompt explicitly asks for it.
+- **If (and only if) a Windows user explicitly asks to also install `antigravity-hud`:** Read and follow `https://github.com/CHANPAJN/antigravity-hud/blob/main/AI_INSTALL.md` to review the plain-text C# source under `src/` and compile/launch it locally with Windows built-in `csc.exe` (`powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\install.ps1`, without `-Autostart` unless requested).

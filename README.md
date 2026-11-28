@@ -61,6 +61,18 @@ irm https://raw.githubusercontent.com/CHANPAJN/antigravity-langpack/main/install
 Read https://github.com/CHANPAJN/antigravity-langpack/blob/main/AI_INSTALL.md and install antigravity-langpack for my language (e.g. ja / ko / ru / zh-CN / vi / es / fr / de).
 ```
 
+<details>
+<summary><b>Optional (Windows): One-Step Setup (Multi-Language UI + Out-of-Process Zero-Intrusion HUD Monitor)</b></summary>
+
+If you also want real-time context window %, prompt-cache hit rate, and a 7-day token ledger on Windows without injecting anything into the client:
+
+```text
+1) Read https://github.com/CHANPAJN/antigravity-langpack/blob/main/AI_INSTALL.md and install antigravity-langpack for my language (e.g. ja / ko / ru / zh-CN / zh-SG / vi / es / fr / de).
+2) Read https://github.com/CHANPAJN/antigravity-hud/blob/main/AI_INSTALL.md, review the plain-text C# source under src/, and compile & launch Antigravity HUD locally using Windows built-in csc.exe.
+```
+
+</details>
+
 **Source Checkout**
 
 ```bash
@@ -94,6 +106,15 @@ node cli.mjs uninstall       # Remove autostart and restore original English UI 
 - **DOM Isolation, Zero-Idle Context Menus & `WeakMap` Restoration**: Skips Monaco code editors, file explorer trees, open editor tabs, Git branch status, user-named workspaces/groups, integrated terminals, code blocks, and plugin `README` prose while localizing system notification toasts and on-demand context menus (`0%` idle overhead at rest). Original `TextNode` values are tracked in a `WeakMap` for instant in-memory switching and restoration.
 - **Cold-Start Debug Port Relay (`autoRelaunchCdp: true`)**: On Windows, `install` appends `--remote-debugging-port=0` to user and taskbar shortcuts. If launched bare (e.g. via `antigravity-ide://` protocol links or custom proxy wrappers), the daemon only intercepts newly started processes (`<15s` old, `<25s` after `--updated`) with no recent conversation writes, preserves inherited proxy variables and custom flags, sends a graceful close (`CloseMainWindow` / `SIGTERM` — never force-kill), and relaunches once with `--remote-debugging-port=0`. Set `"autoRelaunchCdp": false` in `dict/config.json` to disable.
 - **Strict Opt-In Defaults**: `collectUntranslated`, `autoSyncAi`, and `syncAiOutputLang` are all `false` by default, and `install` does not write to `~/.gemini/config/` unless explicitly requested (`--with-skill` or `--sync-ai-lang`).
+
+## Companion Tools (Optional & Standalone)
+
+Antigravity ships frequent upstream updates and is steadily adding native capabilities (such as conversation branching and step panels). Keeping UI localization physically decoupled from telemetry avoids request hooks, never touches account credentials, and prevents client updates from breaking or blanking your workspace:
+
+| Project | Scope & Design |
+| :--- | :--- |
+| **[antigravity-hud](https://github.com/CHANPAJN/antigravity-hud)** | Windows native `~236KB` taskbar & window-snapping floating capsule (`csc.exe` local build). Doesn't even touch CDP debug ports — reads local logs offline for context %, cache hit rate, 7-day ledger & slash commands, staying unaffected across any client update. |
+| **[chrome-live-for-antigravity](https://github.com/CHANPAJN/chrome-live-for-antigravity)** | Zero-dependency signed-in Chrome MV3 bridge & `0-Token` inline live preview MCP plugin. |
 
 ## Bundled Locales (15 Packs × 2,893 Entries · Full Marketplace, Slash Commands, Swarm & Settings Coverage)
 

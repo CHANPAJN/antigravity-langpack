@@ -54,6 +54,19 @@ $env:AGY_LANG='ko'; irm https://raw.githubusercontent.com/CHANPAJN/antigravity-l
 https://github.com/CHANPAJN/antigravity-langpack/blob/main/AI_INSTALL.md 문서를 읽고 Antigravity 한국어 패치(ko)를 설치해 줘.
 ```
 
+<details>
+<summary><b>선택 사항 (Windows): 한 번에 세팅하기 (다국어 UI + 외부 프로세스 무침투 HUD 모니터)</b></summary>
+
+Windows에서 컨텍스트 점유율, 캐시 적중률, 7일 토큰 사용 내역까지 함께 확인하고 싶다면 아래 통합 프롬프트를 복사해 에이전트에게 전달하세요:
+
+```text
+Antigravity 한국어 패치와 외부 HUD 모니터를 한 번에 설치해 줘:
+1) https://github.com/CHANPAJN/antigravity-langpack/blob/main/AI_INSTALL.md 문서를 읽고 한국어 언어팩(ko) 설치 및 활성화
+2) https://github.com/CHANPAJN/antigravity-hud/blob/main/AI_INSTALL.md 문서를 읽고 src/ 폴더의 평문 C# 소스를 점검한 뒤 Windows 내장 csc.exe 로 Antigravity HUD 로컬 컴파일 및 실행
+```
+
+</details>
+
 **소스 코드 클론 설치**
 
 ```bash
@@ -79,6 +92,15 @@ node cli.mjs uninstall       # 제거 및 원본 영어 UI 즉시 복원
 - **무침투 이벤트 구동**: `127.0.0.1` 단일 영구 CDP WebSocket 이벤트 스트림(유휴 CPU 약 `0.0%`)으로 동작하며 설치 파일이나 `app.asar`를 수정하지 않습니다.
 - **DOM 격리 및 `WeakMap` 복원**: 코드 에디터, 터미널, 채팅 본문을 건드리지 않으며 `WeakMap` 매핑으로 창 재시작 없이 즉시 언어를 전환합니다.
 - **기본 비활성화 원칙**: 백그라운드 수집, 자동 AI 번역, AI 언어 규칙 동기화는 모두 기본값 `false`이며 강제 종료(`SIGKILL` / `-Force`)를 절대 사용하지 않습니다.
+
+## 함께 쓰기 좋은 경량 도구 (필요 시 개별 설치)
+
+공식 클라이언트는 업데이트 주기가 빠르며 대화 분기(Fork)와 단계 패널 등 기본 기능을 빠르게 확충하고 있습니다. 언어 계층과 모니터링 계층을 물리적으로 분리해 요청 후킹이나 계정 자격 증명 접근을 원천 배제하고, 클라이언트 업데이트 시 흰 화면이나 먹통 현상을 방지합니다.
+
+| 도구 | 역할 및 설계 경계 |
+| :--- | :--- |
+| **[antigravity-hud](https://github.com/CHANPAJN/antigravity-hud)** | Windows 네이티브 약 `236KB` 작업 표시줄·창 자석 부착형 플로팅 캡슐(내장 `csc.exe` 로컬 빌드). CDP 디버그 포트조차 건드리지 않고 오프라인 로그 읽기만으로 컨텍스트 비율, 캐시 적중률, 7일 장부 및 슬래시 명령어를 표시해 클라이언트 업데이트에 영향을 받지 않습니다. |
+| **[chrome-live-for-antigravity](https://github.com/CHANPAJN/chrome-live-for-antigravity)** | 무의존성 순정 Chrome 로그인 세션 브리지 및 `0-Token` 인라인 실시간 화면 MCP 플러그인. |
 
 ## 라이선스
 
