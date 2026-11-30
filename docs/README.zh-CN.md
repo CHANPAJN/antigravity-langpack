@@ -134,6 +134,84 @@ node cli.mjs uninstall       # 彻底卸载服务、清理快捷方式参数并�
 | **[antigravity-hud](https://github.com/CHANPAJN/antigravity-hud)** | Windows 原生约 `295KB` 任务栏/窗口磁吸悬浮胶囊（系统自带 `csc.exe` 本地编译，全兼容 Stable / Insiders / IDE / VS Code 插件版 / CLI）。连 CDP 调试口都不碰，纯离线只读日志看上下文占比、缓存命中率、7 日账本与斜杠指令。 |
 | **[chrome-live-for-antigravity](https://github.com/CHANPAJN/chrome-live-for-antigravity)** | 零依赖原版 Chrome 登录态桥接与 `0-Token` 实时画面 MCP 插件。 |
 
+## 网络连接与免全局接管分流指南（为什么不内置代理补丁？）
+
+针对网络受限地区常见的问题，本项目**不会内置任何 `version.dll` 劫持或进程内免 TUN 强制代理补丁**，原因有两点：
+
+1. **保护客户端内存完整与更新稳定**：往官方安装目录放入同名系统 DLL 并用 `MinHook` 篡改进程网络函数、注入子进程，不仅容易触发 Windows Defender 等安全软件按注入行为拦截（如 `0xC0000906`），在每次官方自动更新后被清空失效，还容易与 Remote / SFTP 等子进程发生冲突。
+2. **职责边界清晰，不替劣质节点背锅**：`antigravity-langpack` 始终只做 **100% 纯明文词库替换（零二进制文件、零网络请求触碰）**，避免将第三方代理节点异常（如机房共享 IP 触发 `User location is not supported` 或账号风控）与界面汉化混为一谈。
+
+### 为什么只开普通「系统代理」有时连不上？
+
+Antigravity 除前端界面外，核心对话与推理连接由独立的后端进程（`language_server`）及命令行（`agy`）直接发起，部分请求默认不走系统的常规 HTTP 代理开关。**无需向客户端注入任何补丁，也无需将整机国内流量和游戏都拖进代理**，推荐以下两种 **0 修改客户端** 的配置方式：
+
+<details>
+<summary><b>方式一（推荐 · Win / macOS / Linux 通用）：在 Clash (Mihomo) / Sing-box 中按进程名精准分流</b></summary>
+
+<br />
+
+在 Clash Verge Rev、FlClash、v2rayN 或 Sing-box 中开启轻量虚拟网卡（TUN，推荐 `stack: mixed` 或 `system`）并开启绕过大陆/私有网段，同时在规则顶部将 Antigravity 相关进程精准指向支持地区的干净节点，其余本地软件与游戏保持 `DIRECT` 直连（零延迟损耗，客户端任意升级永不失效）：
+
+**Clash / Mihomo 规则片段（添加到 `rules:` 顶部，将 `Proxy` 替换为你的节点组名称）：**
+
+```yaml
+rules:
+  # Windows 客户端与后端进程（覆盖正式版、Insiders、IDE 与 CLI）
+  - PROCESS-NAME,Antigravity.exe,Proxy
+  - PROCESS-NAME,Antigravity - Insiders.exe,Proxy
+  - PROCESS-NAME,Antigravity IDE.exe,Proxy
+  - PROCESS-NAME,language_server.exe,Proxy
+  - PROCESS-NAME,agy.exe,Proxy
+  # macOS / Linux 进程名
+  - PROCESS-NAME,Antigravity,Proxy
+  - PROCESS-NAME,Antigravity - Insiders,Proxy
+  - PROCESS-NAME,Antigravity IDE,Proxy
+  - PROCESS-NAME,language_server,Proxy
+  - PROCESS-NAME,language_server_macos_arm,Proxy
+  - PROCESS-NAME,language_server_macos_x64,Proxy
+  - PROCESS-NAME,language_server_linux_x64,Proxy
+  - PROCESS-NAME,agy,Proxy
+```
+
+**Sing-box / v2rayN 路由规则片段（`route.rules`）：**
+
+```json
+{
+  "process_name": [
+    "Antigravity.exe",
+    "Antigravity - Insiders.exe",
+    "Antigravity IDE.exe",
+    "language_server.exe",
+    "agy.exe",
+    "Antigravity",
+    "Antigravity - Insiders",
+    "Antigravity IDE",
+    "language_server",
+    "language_server_macos_arm",
+    "language_server_macos_x64",
+    "language_server_linux_x64",
+    "agy"
+  ],
+  "outbound": "proxy"
+}
+```
+
+</details>
+
+<details>
+<summary><b>方式二（Windows 完全不开 TUN 虚拟网卡）：使用进程外驱动级分流工具（ProxiFyre / Proxifier）</b></summary>
+
+<br />
+
+如果因公司内网 VPN 冲突等原因**完全不便开启 TUN 虚拟网卡**，同样不需要往安装目录塞劫持 DLL，可改用站在客户端进程外部、基于微软 WHQL 签名网络驱动（NDIS / WFP）按进程名转发 SOCKS5 的成熟工具（如开源的 [wiresock/proxifyre](https://github.com/wiresock/proxifyre) 或 `Proxifier`）：
+
+1. 保持官方客户端安装目录原封不动，仅在分流工具中匹配进程名：`Antigravity`、`language_server`、`agy`；
+2. 将上述进程的流量转发至本机代理软件监听的本地 SOCKS5 端口（如 `127.0.0.1:7890` 或 `10808`），其余所有系统进程保持默认不接管。
+
+> **排查提示**：若连接已通但对话提示 `User location is not supported` 或 `Agent execution terminated due to error`，通常是因为当前代理出口属于不受支持的地区或被标记的数据中心共享 IP，切换为受支持地区的干净独享/家宽出口即可恢复。
+
+</details>
+
 ## 预置词库（15 套 × 2,893 条，覆盖设置全子项、斜杠命令与内置技能说明、插件市场与 Swarm 看板）
 
 `zh-CN` 简体中文 · `zh-SG` 简体中文（英文术语） · `zh-TW` 繁體中文 · `ja` 日本語 · `ko` 한국어 · `ru` Русский · `vi` Tiếng Việt · `hi` हिन्दी · `id` Bahasa Indonesia · `th` ภาษาไทย · `es` Español · `fr` Français · `de` Deutsch · `pt` Português · `it` Italiano
