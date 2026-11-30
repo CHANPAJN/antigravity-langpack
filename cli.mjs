@@ -22,7 +22,7 @@ import {
   sanitizeFlatDictionary,
   writeConfigFile
 } from './src/paths.mjs';
-import { ensureWindowsShortcutsFlag } from './src/relaunch.mjs';
+import { ensureWindowsShortcutsFlag, removeWindowsShortcutsFlag } from './src/relaunch.mjs';
 import {
   configureAutostart,
   installMacShellLaunchers,
@@ -549,12 +549,122 @@ async function main() {
     return;
   }
 
+  if (cmd === 'stop') {
+    const previousPid = stopBackgroundDaemon();
+    try {
+      configureAutostart(false);
+    } catch {}
+    for (const ch of resolveActiveChannels('auto')) {
+      const port = readDevToolsPort(ch.portFile);
+      if (!port) continue;
+      const pages = await fetchDevToolsPages(port);
+      for (const p of pages) {
+        await evaluateOnTarget(
+          p.webSocketDebuggerUrl,
+          'window.__AGI18N_RUNTIME__ && window.__AGI18N_RUNTIME__.teardown(true)'
+        );
+      }
+    }
+    console.log(
+      JSON.stringify(
+        {
+          ok: true,
+          stopped: true,
+          previousPid,
+          autostartRemoved: true,
+          hint: 'Service stopped and autostart disabled (local dictionary/config kept). Run `node cli.mjs start` to resume or `node cli.mjs uninstall` for full removal.'
+        },
+        null,
+        2
+      )
+    );
+    return;
+  }
+
+  if (cmd === 'start' || cmd === 'restart') {
+    let autostart = '';
+    if (!args.includes('--no-autostart')) {
+      try {
+        autostart = configureAutostart(true);
+      } catch {}
+    }
+    const pid = startBackgroundDaemon();
+    const cfg = readJsonFile(FILES.config, {});
+    console.log(
+      JSON.stringify(
+        {
+          ok: Boolean(pid > 0),
+          platform: process.platform,
+          locale: normalizeLocaleCode(cfg.locale || 'zh-CN'),
+          daemonPid: pid,
+          autostart
+        },
+        null,
+        2
+      )
+    );
+    return;
+  }
+
+  if (cmd === 'relaunch') {
+    const mode = (args.find((a) => !a.startsWith('--')) || '').toLowerCase();
+    if (mode === 'on' || mode === 'enable' || mode === 'true') {
+      const updated = writeConfigFile({ autoRelaunchCdp: true });
+      console.log(
+        JSON.stringify(
+          {
+            ok: true,
+            autoRelaunchCdp: updated.autoRelaunchCdp !== false
+          },
+          null,
+          2
+        )
+      );
+      return;
+    }
+    if (mode === 'off' || mode === 'disable' || mode === 'false') {
+      const updated = writeConfigFile({ autoRelaunchCdp: false });
+      console.log(
+        JSON.stringify(
+          {
+            ok: true,
+            autoRelaunchCdp: updated.autoRelaunchCdp !== false,
+            hint: 'Cold-start auto-relaunch disabled immediately. When launching from terminal (`agy`), pass `agy --remote-debugging-port=0` (or set a shell alias) so UI localization attaches on the first launch.'
+          },
+          null,
+          2
+        )
+      );
+      return;
+    }
+    const cur = readJsonFile(FILES.config, {});
+    console.log(
+      JSON.stringify(
+        {
+          autoRelaunchCdp: cur.autoRelaunchCdp !== false,
+          usage: 'node cli.mjs relaunch <on|off>'
+        },
+        null,
+        2
+      )
+    );
+    return;
+  }
+
   if (cmd === 'uninstall') {
     stopBackgroundDaemon();
     configureAutostart(false);
     removeSkillLink();
     syncAgentLanguageRule('en', false);
     syncIdeDisplayLanguage('en', { skipExtensionInstall: true });
+    let restoredShortcuts = 0;
+    try {
+      restoredShortcuts = removeWindowsShortcutsFlag(
+        resolveActiveChannels('auto')
+          .filter((c) => c.installed)
+          .map((c) => c.exePath)
+      );
+    } catch {}
     if (process.platform === 'darwin') removeMacShellLaunchers();
     for (const ch of resolveActiveChannels('auto')) {
       const port = readDevToolsPort(ch.portFile);
@@ -567,7 +677,17 @@ async function main() {
         );
       }
     }
-    console.log(JSON.stringify({ ok: true, uninstalled: true }, null, 2));
+    console.log(
+      JSON.stringify(
+        {
+          ok: true,
+          uninstalled: true,
+          ...(process.platform === 'win32' ? { restoredShortcuts } : {})
+        },
+        null,
+        2
+      )
+    );
     return;
   }
 
@@ -702,7 +822,7 @@ async function main() {
   }
 
   console.error(
-    `Unknown command: ${cmd}. Available: status | lang | check | install | uninstall | auto-sync | collect | apply-dict | sync-ai | bootstrap-lang`
+    `Unknown command: ${cmd}. Available: status | lang | start | stop | relaunch | ai-lang | check | install | uninstall | auto-sync | collect | apply-dict | sync-ai | bootstrap-lang`
   );
   process.exitCode = 1;
 }

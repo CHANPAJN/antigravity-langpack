@@ -1,5 +1,7 @@
-# antigravity-langpack one-line & local installer for Windows PowerShell
-# Usage: irm https://raw.githubusercontent.com/CHANPAJN/antigravity-langpack/main/install.ps1 | iex
+# antigravity-langpack one-line & local helper for Windows PowerShell
+# Install:   irm https://raw.githubusercontent.com/CHANPAJN/antigravity-langpack/main/install.ps1 | iex
+# Stop:      & "$HOME\.antigravity-langpack\install.ps1" -Stop
+# Uninstall: & "$HOME\.antigravity-langpack\install.ps1" -Uninstall
 $ErrorActionPreference = 'Stop'
 
 $RepoUrl = 'https://github.com/CHANPAJN/antigravity-langpack.git'
@@ -30,7 +32,36 @@ function Test-NodeVersionOk([string]$NodeExe) {
   }
 }
 
-function Resolve-TargetRepo {
+function Resolve-ExistingLocalRepo {
+  if ($env:AGY_LANGPACK_HOME) {
+    if ((Test-Path -LiteralPath (Join-Path $InstallDir 'cli.mjs')) -and (Test-Path -LiteralPath (Join-Path $InstallDir 'dict'))) {
+      return $InstallDir
+    }
+    return $null
+  }
+  if ($PSScriptRoot -and (Test-Path -LiteralPath (Join-Path $PSScriptRoot 'cli.mjs')) -and (Test-Path -LiteralPath (Join-Path $PSScriptRoot 'dict'))) {
+    return $PSScriptRoot
+  }
+  $cwd = (Get-Location).Path
+  if ((Test-Path -LiteralPath (Join-Path $cwd 'cli.mjs')) -and (Test-Path -LiteralPath (Join-Path $cwd 'dict'))) {
+    return $cwd
+  }
+  if ((Test-Path -LiteralPath (Join-Path $InstallDir 'cli.mjs')) -and (Test-Path -LiteralPath (Join-Path $InstallDir 'dict'))) {
+    return $InstallDir
+  }
+  return $null
+}
+
+function Resolve-TargetRepo([string]$ActionMode = 'install') {
+  if ($ActionMode -ne 'install') {
+    $existing = Resolve-ExistingLocalRepo
+    if ($existing) { return $existing }
+    if ($ActionMode -eq 'stop' -or $ActionMode -eq 'uninstall') {
+      Write-Host "[antigravity-langpack] No local installation found at $InstallDir (already stopped/uninstalled)."
+      return $null
+    }
+  }
+
   if ($PSScriptRoot -and (Test-Path -LiteralPath (Join-Path $PSScriptRoot 'cli.mjs')) -and (Test-Path -LiteralPath (Join-Path $PSScriptRoot 'dict'))) {
     return $PSScriptRoot
   }
@@ -140,14 +171,69 @@ function Resolve-NodeBinary([string]$RepoDir) {
 }
 
 if ($env:AGY_INSTALLER_IMPORT_ONLY -ne '1') {
-  $targetRepo = Resolve-TargetRepo
+  $action = if ($env:AGY_ACTION) { $env:AGY_ACTION.ToLowerInvariant() } else { 'install' }
+  $purgeDir = $false
+  $forwardArgs = @()
+
+  foreach ($a in $args) {
+    $low = ([string]$a).ToLowerInvariant()
+    switch ($low) {
+      { $_ -in @('-stop', '--stop', 'stop') } { $action = 'stop'; continue }
+      { $_ -in @('-start', '--start', 'start', '-restart', '--restart', 'restart') } { $action = 'start'; continue }
+      { $_ -in @('-uninstall', '--uninstall', 'uninstall') } { $action = 'uninstall'; continue }
+      { $_ -in @('-status', '--status', 'status') } { $action = 'status'; continue }
+      { $_ -in @('-relaunch-off', '--relaunch-off', 'relaunch-off') } { $action = 'relaunch-off'; continue }
+      { $_ -in @('-relaunch-on', '--relaunch-on', 'relaunch-on') } { $action = 'relaunch-on'; continue }
+      { $_ -in @('-purge', '--purge') } { $purgeDir = $true; continue }
+      default { $forwardArgs += $a }
+    }
+  }
+
+  $targetRepo = Resolve-TargetRepo $action
+  if (-not $targetRepo) { exit 0 }
   $nodeBin = Resolve-NodeBinary $targetRepo
-  $cliArgs = @('--disable-warning=ExperimentalWarning', (Join-Path $targetRepo 'cli.mjs'), 'install')
-  if ($env:AGY_LANG) {
-    $cliArgs += @('--lang', $env:AGY_LANG)
+  $cliScript = Join-Path $targetRepo 'cli.mjs'
+
+  switch ($action) {
+    'stop' {
+      & $nodeBin --disable-warning=ExperimentalWarning $cliScript stop
+      exit $LASTEXITCODE
+    }
+    'start' {
+      & $nodeBin --disable-warning=ExperimentalWarning $cliScript start
+      exit $LASTEXITCODE
+    }
+    'status' {
+      & $nodeBin --disable-warning=ExperimentalWarning $cliScript status
+      exit $LASTEXITCODE
+    }
+    'relaunch-off' {
+      & $nodeBin --disable-warning=ExperimentalWarning $cliScript relaunch off
+      exit $LASTEXITCODE
+    }
+    'relaunch-on' {
+      & $nodeBin --disable-warning=ExperimentalWarning $cliScript relaunch on
+      exit $LASTEXITCODE
+    }
+    'uninstall' {
+      & $nodeBin --disable-warning=ExperimentalWarning $cliScript uninstall
+      $exitCode = $LASTEXITCODE
+      if ($purgeDir -and ($targetRepo -ieq $InstallDir) -and (Test-Path -LiteralPath $InstallDir)) {
+        Set-Location $HOME
+        Remove-Item -LiteralPath $InstallDir -Recurse -Force -ErrorAction SilentlyContinue
+        Write-Host "[antigravity-langpack] Removed directory $InstallDir"
+      }
+      exit $exitCode
+    }
+    default {
+      $cliArgs = @('--disable-warning=ExperimentalWarning', $cliScript, 'install')
+      if ($env:AGY_LANG) {
+        $cliArgs += @('--lang', $env:AGY_LANG)
+      }
+      if ($forwardArgs.Count -gt 0) {
+        $cliArgs += $forwardArgs
+      }
+      & $nodeBin @cliArgs
+    }
   }
-  if ($args.Count -gt 0) {
-    $cliArgs += $args
-  }
-  & $nodeBin @cliArgs
 }

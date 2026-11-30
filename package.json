@@ -1,6 +1,6 @@
 {
   "name": "antigravity-langpack",
-  "version": "1.8.3",
+  "version": "1.8.4",
   "description": "Zero-binary, zero-dependency multi-language UI pack (15 locales x 2,893 entries, full Marketplace, slash commands, Swarm, Settings & on-demand context menu coverage) for Google Antigravity (Stable & Insiders), Antigravity IDE, and the official VS Code extension on Windows, macOS & Linux.",
   "type": "module",
   "license": "GPL-3.0-only",
@@ -15,6 +15,9 @@
     "test": "node --disable-warning=ExperimentalWarning --test test/verify.test.mjs",
     "install-i18n": "node --disable-warning=ExperimentalWarning cli.mjs install",
     "uninstall-i18n": "node --disable-warning=ExperimentalWarning cli.mjs uninstall",
+    "stop": "node --disable-warning=ExperimentalWarning cli.mjs stop",
+    "start": "node --disable-warning=ExperimentalWarning cli.mjs start",
+    "relaunch": "node --disable-warning=ExperimentalWarning cli.mjs relaunch",
     "status": "node --disable-warning=ExperimentalWarning cli.mjs status",
     "lang": "node --disable-warning=ExperimentalWarning cli.mjs lang",
     "ai-lang": "node --disable-warning=ExperimentalWarning cli.mjs ai-lang",

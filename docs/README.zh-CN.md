@@ -90,11 +90,32 @@ node cli.mjs install --mac-launcher # 可选：macOS 生成纯脚本 Dock 启动
 node cli.mjs status          # 查看守护进程、当前语种与连接端口
 node cli.mjs lang            # 列出全部 15 套词库及词条数
 node cli.mjs lang zh-SG      # 命令行即时切换语种（如保留英文技术词版 zh-SG 或 en）
+node cli.mjs stop            # 暂停后台服务并关闭开机自启（保留词库配置，立即还原当前窗口）
+node cli.mjs start           # 重新启动后台服务与自启
+node cli.mjs relaunch off    # 关闭冷启动二次补参重开（传 on 重新开启）
 node cli.mjs ai-lang on      # 开启 AI 思考与回复语言同步（传 off 关闭）
 node cli.mjs sync-ai         # 按需在只读沙箱内扫描并增量翻译新版新增按钮
 node cli.mjs check           # 校验仓库零二进制文件与全部脚本/JSON 语法
-node cli.mjs uninstall       # 卸载服务并立即无损恢复原版英文界面
+node cli.mjs uninstall       # 彻底卸载服务、清理快捷方式参数并立即恢复原版英文界面
 ```
+
+**随时停止或彻底卸载（一键脚本安装用户）**
+
+通过一键命令安装时默认位于 `~/.antigravity-langpack`（即使本机未装全局 `node` 也会自动复用内置 `.runtime` 离线执行）：
+
+```bash
+# macOS / Linux（纯本地离线秒停）
+~/.antigravity-langpack/install.sh --stop              # 仅停止服务（保留配置）
+~/.antigravity-langpack/install.sh --uninstall --purge # 彻底卸载并删除目录
+```
+
+```powershell
+# Windows PowerShell（纯本地离线秒停）
+& "$HOME\.antigravity-langpack\install.ps1" -Stop
+& "$HOME\.antigravity-langpack\install.ps1" -Uninstall -Purge
+```
+
+> **提示：终端敲 `agy` 或用启动器打开时会启动两次？** 直接裸敲 `agy` 未携带 `--remote-debugging-port=0`，后台 `autoRelaunchCdp` 会温和关闭首次空窗并补上参数重开一次。若希望一次直开：可给终端配置 `alias agy='agy --remote-debugging-port=0'`（macOS 桌面端可加 `--mac-launcher`），或直接运行 `~/.antigravity-langpack/install.sh --relaunch-off`（`node cli.mjs relaunch off`）关闭自动重开。
 
 ## 架构与透明边界
 
@@ -110,7 +131,7 @@ node cli.mjs uninstall       # 卸载服务并立即无损恢复原版英文界�
 
 | 独立工具 | 定位与边界说明 |
 | :--- | :--- |
-| **[antigravity-hud](https://github.com/CHANPAJN/antigravity-hud)** | Windows 原生约 `236KB` 任务栏/窗口磁吸悬浮胶囊（系统自带 `csc.exe` 本地编译）。连 CDP 调试口都不碰，纯离线只读日志看上下文占比、缓存命中率、7 日账本与斜杠指令，客户端任意升级永不失效。 |
+| **[antigravity-hud](https://github.com/CHANPAJN/antigravity-hud)** | Windows 原生约 `295KB` 任务栏/窗口磁吸悬浮胶囊（系统自带 `csc.exe` 本地编译，全兼容 Stable / Insiders / IDE / VS Code 插件版 / CLI）。连 CDP 调试口都不碰，纯离线只读日志看上下文占比、缓存命中率、7 日账本与斜杠指令。 |
 | **[chrome-live-for-antigravity](https://github.com/CHANPAJN/chrome-live-for-antigravity)** | 零依赖原版 Chrome 登录态桥接与 `0-Token` 实时画面 MCP 插件。 |
 
 ## 预置词库（15 套 × 2,893 条，覆盖设置全子项、斜杠命令与内置技能说明、插件市场与 Swarm 看板）

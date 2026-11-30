@@ -82,9 +82,12 @@ node cli.mjs install --lang zh-TW
 ```bash
 node cli.mjs status          # 檢視背景服務與連線埠狀態
 node cli.mjs lang zh-TW      # 即時切換語言（傳入 en 還原英文）
+node cli.mjs stop            # 暫停背景服務與開機自啟（保留設定）
+node cli.mjs start           # 重新啟動背景服務
+node cli.mjs relaunch off    # 關閉冷啟動自動補參重開（on 重新開啟）
 node cli.mjs ai-lang on      # 選用：同步 AI 思考與回覆語言（off 關閉）
 node cli.mjs sync-ai         # 按需於唯讀沙箱掃描並補齊新版未翻譯字串
-node cli.mjs uninstall       # 解除安裝並還原原版英文介面
+node cli.mjs uninstall       # 解除安裝並還原原版英文介面（一鍵安裝可用 ~/.antigravity-langpack/install.sh --uninstall）
 ```
 
 ## 架構與隱私邊界

@@ -93,11 +93,32 @@ Open **`Settings → Appearance`** inside Antigravity to access two native contr
 node cli.mjs status          # Inspect daemon PID, active locale, and connected ports
 node cli.mjs lang            # List all 15 bundled locale packs (2,893 entries each)
 node cli.mjs lang ru         # Switch UI locale immediately (`en` restores English)
+node cli.mjs stop            # Pause background service & autostart (keeps local config)
+node cli.mjs start           # Resume background service & autostart
+node cli.mjs relaunch off    # Disable cold-start auto-relaunch (`on` to re-enable)
 node cli.mjs ai-lang on      # Opt-in: sync AI thinking & reply language (`off` to disable)
 node cli.mjs sync-ai         # On-demand sandboxed translation for newly added upstream strings
 node cli.mjs check           # Verify zero binaries and validate all scripts/JSON
-node cli.mjs uninstall       # Remove autostart and restore original English UI immediately
+node cli.mjs uninstall       # Remove service, autostart & shortcut flags, restoring English UI
 ```
+
+**Stop or Uninstall Anytime (One-Line Install Users)**
+
+If you installed via `install.sh` or `install.ps1` (stored in `~/.antigravity-langpack`, automatically using the bundled `.runtime` Node if system Node is absent):
+
+```bash
+# macOS / Linux (offline, zero network needed)
+~/.antigravity-langpack/install.sh --stop              # Pause service only
+~/.antigravity-langpack/install.sh --uninstall --purge # Full uninstall & remove folder
+```
+
+```powershell
+# Windows PowerShell (offline, zero network needed)
+& "$HOME\.antigravity-langpack\install.ps1" -Stop
+& "$HOME\.antigravity-langpack\install.ps1" -Uninstall -Purge
+```
+
+> **Tip — Launching via `agy` CLI or Raycast opens twice?** Bare `agy` launches do not pass `--remote-debugging-port=0`, so `autoRelaunchCdp` gracefully restarts the window once with the debug port. To open in a single launch, either alias `alias agy='agy --remote-debugging-port=0'` (or `--mac-launcher` on macOS), or run `~/.antigravity-langpack/install.sh --relaunch-off` (`node cli.mjs relaunch off`).
 
 ## How It Works & Operational Transparency
 
@@ -113,7 +134,7 @@ Antigravity ships frequent upstream updates and is steadily adding native capabi
 
 | Project | Scope & Design |
 | :--- | :--- |
-| **[antigravity-hud](https://github.com/CHANPAJN/antigravity-hud)** | Windows native `~236KB` taskbar & window-snapping floating capsule (`csc.exe` local build). Doesn't even touch CDP debug ports — reads local logs offline for context %, cache hit rate, 7-day ledger & slash commands, staying unaffected across any client update. |
+| **[antigravity-hud](https://github.com/CHANPAJN/antigravity-hud)** | Windows native `~295KB` taskbar & window-snapping floating capsule (`csc.exe` local build) across Stable, Insiders, IDE, VS Code extension & CLI. Doesn't even touch CDP debug ports — reads local logs offline for context %, cache hit rate, 7-day ledger & slash commands. |
 | **[chrome-live-for-antigravity](https://github.com/CHANPAJN/chrome-live-for-antigravity)** | Zero-dependency signed-in Chrome MV3 bridge & `0-Token` inline live preview MCP plugin. |
 
 ## Bundled Locales (15 Packs × 2,893 Entries · Full Marketplace, Slash Commands, Swarm & Settings Coverage)

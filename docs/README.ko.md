@@ -82,9 +82,12 @@ node cli.mjs install --lang ko
 ```bash
 node cli.mjs status          # 데몬 상태 및 포트 확인
 node cli.mjs lang ko         # 언어 즉시 전환 (en 입력 시 원본 영어 복원)
+node cli.mjs stop            # 백그라운드 서비스 및 자동 시작 일시 중지 (설정 유지)
+node cli.mjs start           # 백그라운드 서비스 다시 시작
+node cli.mjs relaunch off    # 콜드 스타트 자동 재실행 끄기 (on 으로 다시 켜기)
 node cli.mjs ai-lang on      # AI 사고·응답 언어 동기화 켜기 (off 로 끄기)
 node cli.mjs sync-ai         # 읽기 전용 샌드박스 기반 신규 문구 증분 번역
-node cli.mjs uninstall       # 제거 및 원본 영어 UI 즉시 복원
+node cli.mjs uninstall       # 제거 및 원본 영어 UI 즉시 복원 (~/.antigravity-langpack/install.sh --uninstall 지원)
 ```
 
 ## 아키텍처 및 프라이버시

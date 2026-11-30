@@ -323,6 +323,49 @@ export function ensureWindowsShortcutsFlag(targetExePaths = []) {
   return Number.parseInt(String(res.stdout || '0').trim(), 10) || 0;
 }
 
+export function removeWindowsShortcutsFlag(targetExePaths = []) {
+  if (process.platform !== 'win32') return 0;
+  const validExes = targetExePaths.filter(Boolean);
+  if (validExes.length === 0) return 0;
+
+  const escapedList = validExes.map((e) => `'${String(e).replace(/'/g, "''")}'`).join(', ');
+  const psScript = [
+    `$ErrorActionPreference = 'SilentlyContinue'`,
+    `$targets = @(${escapedList})`,
+    `$restored = 0`,
+    `$sh = New-Object -ComObject WScript.Shell`,
+    `$dirs = @(`,
+    `  [Environment]::GetFolderPath('Desktop'),`,
+    `  [Environment]::GetFolderPath('CommonDesktopDirectory'),`,
+    `  (Join-Path $env:APPDATA 'Microsoft\\Windows\\Start Menu\\Programs'),`,
+    `  [Environment]::GetFolderPath('CommonPrograms'),`,
+    `  (Join-Path $env:APPDATA 'Microsoft\\Internet Explorer\\Quick Launch\\User Pinned\\TaskBar')`,
+    `)`,
+    `foreach ($d in $dirs) {`,
+    `  if (Test-Path -LiteralPath $d) {`,
+    `    Get-ChildItem -LiteralPath $d -Recurse -File | Where-Object { $_.Name -like '*Antigravity*.lnk' -or $_.Name -like '*Visual Studio Code*.lnk' -or $_.Name -like '*VS Code*.lnk' } | ForEach-Object {`,
+    `      $s = $sh.CreateShortcut($_.FullName)`,
+    `      foreach ($exe in $targets) {`,
+    `        if (($s.TargetPath -ieq $exe) -and ($s.Arguments -match '(?:^|\\s)--remote-debugging-port=0(?:\\s|$)')) {`,
+    `          $s.Arguments = (([string]$s.Arguments -replace '(?:^|\\s+)--remote-debugging-port=0(?=\\s|$)', ' ') -replace '\\s+', ' ').Trim()`,
+    `          $s.Save()`,
+    `          $restored++`,
+    `        }`,
+    `      }`,
+    `    }`,
+    `  }`,
+    `}`,
+    `Write-Output $restored`
+  ].join('\n');
+
+  const res = spawnSync('powershell', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', psScript], {
+    windowsHide: true,
+    encoding: 'utf8',
+    timeout: 6000
+  });
+  return Number.parseInt(String(res.stdout || '0').trim(), 10) || 0;
+}
+
 export function createRelaunchMonitor() {
   const exemptedByChannel = new Map();
   const nonHostPidCache = new Set();

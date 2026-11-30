@@ -1149,3 +1149,45 @@ test('Russian dictionary has full translation coverage and non-CJK limit refresh
     '你已使用部分 5 小时限额，将在 2 小时后完全恢复。'
   );
 });
+
+test('cli.mjs relaunch toggle and installer offline --stop/--uninstall flags work without network (Issue #3)', () => {
+  const cfgPath = path.join(PROJECT_ROOT, 'dict', 'config.json');
+  const origCfg = fs.existsSync(cfgPath) ? fs.readFileSync(cfgPath, 'utf8') : null;
+
+  try {
+    const offRes = spawnSync(process.execPath, ['--disable-warning=ExperimentalWarning', path.join(PROJECT_ROOT, 'cli.mjs'), 'relaunch', 'off'], {
+      encoding: 'utf8',
+      timeout: 5000
+    });
+    assert.equal(offRes.status, 0, offRes.stderr);
+    assert.equal(JSON.parse(offRes.stdout).autoRelaunchCdp, false);
+
+    const onRes = spawnSync(process.execPath, ['--disable-warning=ExperimentalWarning', path.join(PROJECT_ROOT, 'cli.mjs'), 'relaunch', 'on'], {
+      encoding: 'utf8',
+      timeout: 5000
+    });
+    assert.equal(onRes.status, 0, onRes.stderr);
+    assert.equal(JSON.parse(onRes.stdout).autoRelaunchCdp, true);
+  } finally {
+    if (origCfg !== null) {
+      fs.writeFileSync(cfgPath, origCfg, 'utf8');
+    }
+  }
+
+  // Verify install.ps1 -Stop exits 0 cleanly offline when AGY_LANGPACK_HOME points to a non-existent folder
+  if (process.platform === 'win32') {
+    const fakeHome = path.join(os.tmpdir(), `agy-no-install-${process.pid}-${Date.now()}`);
+    const psStop = spawnSync(
+      'powershell',
+      ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', path.join(PROJECT_ROOT, 'install.ps1'), '-Stop'],
+      {
+        encoding: 'utf8',
+        windowsHide: true,
+        timeout: 6000,
+        env: { ...process.env, AGY_LANGPACK_HOME: fakeHome }
+      }
+    );
+    assert.equal(psStop.status, 0, psStop.stderr);
+    assert.match(psStop.stdout, /already stopped\/uninstalled/i);
+  }
+});

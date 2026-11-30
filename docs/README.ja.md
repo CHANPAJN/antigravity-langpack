@@ -82,9 +82,12 @@ node cli.mjs install --lang ja
 ```bash
 node cli.mjs status          # デーモン状態・接続ポートの確認
 node cli.mjs lang ja         # 表示言語の即時切り替え（en で英語に復元）
+node cli.mjs stop            # 背景サービスと自動起動を一時停止（設定を保持）
+node cli.mjs start           # 背景サービスを再開
+node cli.mjs relaunch off    # 起動時の自動ポート付与再起動を無効化（on で有効化）
 node cli.mjs ai-lang on      # AI 思考・回答言語同期の有効化（off で無効化）
 node cli.mjs sync-ai         # 新規追加ラベルのオンデマンド差分翻訳（読み取り専用サンドボックス）
-node cli.mjs uninstall       # アンインストールと英語 UI への即時復元
+node cli.mjs uninstall       # アンインストールと英語 UI への即時復元（~/.antigravity-langpack/install.sh --uninstall 対応）
 ```
 
 ## アーキテクチャと透明性

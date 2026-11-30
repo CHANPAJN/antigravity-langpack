@@ -82,9 +82,12 @@ node cli.mjs install --lang ru
 ```bash
 node cli.mjs status          # Статус фонового демона и активных портов
 node cli.mjs lang ru         # Мгновенное переключение языка (en — оригинал)
+node cli.mjs stop            # Остановить службу и автозапуск (сохранив настройки)
+node cli.mjs start           # Снова запустить фоновую службу
+node cli.mjs relaunch off    # Отключить автоперезапуск с портом отладки (on — вкл.)
 node cli.mjs ai-lang on      # Включить синхронизацию языка мыслей и ответов ИИ (off — выкл.)
 node cli.mjs sync-ai         # Доперевод новых строк в изолированной песочнице
-node cli.mjs uninstall       # Удаление и мгновенный возврат к английскому UI
+node cli.mjs uninstall       # Удаление и возврат к английскому UI (~/.antigravity-langpack/install.sh --uninstall)
 ```
 
 ## Архитектура и приватность

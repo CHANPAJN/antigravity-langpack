@@ -1,6 +1,8 @@
 #!/bin/sh
-# antigravity-langpack one-line & local installer (macOS & Linux)
-# Supports both local checkout (./install.sh) and curl -fsSL .../install.sh | sh [-s -- --lang ja]
+# antigravity-langpack one-line & local helper (macOS & Linux)
+# Install:   curl -fsSL .../install.sh | sh [-s -- --lang ja]
+# Stop:      ~/.antigravity-langpack/install.sh --stop      (or curl -fsSL .../install.sh | sh -s -- --stop)
+# Uninstall: ~/.antigravity-langpack/install.sh --uninstall (or curl -fsSL .../install.sh | sh -s -- --uninstall)
 set -eu
 
 REPO_URL="https://github.com/CHANPAJN/antigravity-langpack.git"
@@ -8,13 +10,67 @@ TARBALL_URL="https://codeload.github.com/CHANPAJN/antigravity-langpack/tar.gz/re
 DEFAULT_INSTALL_DIR="${AGY_LANGPACK_HOME:-$HOME/.antigravity-langpack}"
 NODE_VERSION="v22.14.0"
 
+ACTION="${AGY_ACTION:-install}"
+PURGE_DIR=0
+FORWARD_ARGS=""
+
+for arg in "$@"; do
+  case "$arg" in
+    --stop|stop) ACTION="stop" ;;
+    --start|start|--restart|restart) ACTION="start" ;;
+    --uninstall|uninstall) ACTION="uninstall" ;;
+    --status|status) ACTION="status" ;;
+    --relaunch-off|relaunch-off) ACTION="relaunch-off" ;;
+    --relaunch-on|relaunch-on) ACTION="relaunch-on" ;;
+    --purge) PURGE_DIR=1 ;;
+    *) ;;
+  esac
+done
+
 check_node_ok() {
   node_bin="$1"
   [ -x "$node_bin" ] || command -v "$node_bin" >/dev/null 2>&1 || return 1
   "$node_bin" -e 'const [maj,min]=process.versions.node.split(".").map(Number);process.exit(maj>22||(maj===22&&min>=13)?0:1)' >/dev/null 2>&1
 }
 
+resolve_existing_local_repo() {
+  if [ -n "${AGY_LANGPACK_HOME:-}" ]; then
+    if [ -f "$DEFAULT_INSTALL_DIR/cli.mjs" ] && [ -d "$DEFAULT_INSTALL_DIR/dict" ]; then
+      printf '%s\n' "$DEFAULT_INSTALL_DIR"
+      return 0
+    fi
+    return 1
+  fi
+  if [ -n "${0:-}" ] && [ "$0" != "sh" ] && [ "$0" != "bash" ] && [ "$0" != "-sh" ] && [ "$0" != "-bash" ]; then
+    maybe_dir="$(CDPATH= cd -- "$(dirname -- "$0")" 2>/dev/null && pwd || true)"
+    if [ -n "$maybe_dir" ] && [ -f "$maybe_dir/cli.mjs" ] && [ -d "$maybe_dir/dict" ]; then
+      printf '%s\n' "$maybe_dir"
+      return 0
+    fi
+  fi
+  if [ -f "./cli.mjs" ] && [ -d "./dict" ]; then
+    pwd
+    return 0
+  fi
+  if [ -f "$DEFAULT_INSTALL_DIR/cli.mjs" ] && [ -d "$DEFAULT_INSTALL_DIR/dict" ]; then
+    printf '%s\n' "$DEFAULT_INSTALL_DIR"
+    return 0
+  fi
+  return 1
+}
+
 resolve_repo_dir() {
+  if [ "$ACTION" != "install" ]; then
+    if existing_dir="$(resolve_existing_local_repo)"; then
+      printf '%s\n' "$existing_dir"
+      return 0
+    fi
+    if [ "$ACTION" = "stop" ] || [ "$ACTION" = "uninstall" ]; then
+      echo "[antigravity-langpack] No local installation found at $DEFAULT_INSTALL_DIR (already stopped/uninstalled)." >&2
+      exit 0
+    fi
+  fi
+
   if [ -n "${0:-}" ] && [ "$0" != "sh" ] && [ "$0" != "bash" ] && [ "$0" != "-sh" ] && [ "$0" != "-bash" ]; then
     maybe_dir="$(CDPATH= cd -- "$(dirname -- "$0")" 2>/dev/null && pwd || true)"
     if [ -n "$maybe_dir" ] && [ -f "$maybe_dir/cli.mjs" ] && [ -d "$maybe_dir/dict" ]; then
@@ -129,6 +185,33 @@ ensure_node_binary() {
 TARGET_DIR="$(resolve_repo_dir)"
 cd "$TARGET_DIR"
 NODE_EXEC="$(ensure_node_binary "$TARGET_DIR")"
+
+case "$ACTION" in
+  stop)
+    exec "$NODE_EXEC" --disable-warning=ExperimentalWarning cli.mjs stop
+    ;;
+  start)
+    exec "$NODE_EXEC" --disable-warning=ExperimentalWarning cli.mjs start
+    ;;
+  status)
+    exec "$NODE_EXEC" --disable-warning=ExperimentalWarning cli.mjs status
+    ;;
+  relaunch-off)
+    exec "$NODE_EXEC" --disable-warning=ExperimentalWarning cli.mjs relaunch off
+    ;;
+  relaunch-on)
+    exec "$NODE_EXEC" --disable-warning=ExperimentalWarning cli.mjs relaunch on
+    ;;
+  uninstall)
+    "$NODE_EXEC" --disable-warning=ExperimentalWarning cli.mjs uninstall
+    if [ "$PURGE_DIR" = "1" ] && [ "$TARGET_DIR" = "$DEFAULT_INSTALL_DIR" ]; then
+      cd "$HOME" 2>/dev/null || cd /
+      rm -rf "$DEFAULT_INSTALL_DIR"
+      echo "[antigravity-langpack] Removed directory $DEFAULT_INSTALL_DIR" >&2
+    fi
+    exit 0
+    ;;
+esac
 
 if [ -n "${AGY_LANG:-}" ]; then
   exec "$NODE_EXEC" --disable-warning=ExperimentalWarning cli.mjs install --lang "$AGY_LANG" "$@"

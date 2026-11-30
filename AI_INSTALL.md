@@ -44,7 +44,9 @@ This guide allows any AI coding agent (**Google Antigravity, Claude Code, Codex,
    - On **macOS**, if the user launches Antigravity or Antigravity IDE from the Dock, offer `--mac-launcher` (`node cli.mjs install --lang <locale> --mac-launcher`) so `--remote-debugging-port=0` is passed cleanly without touching `/Applications/Antigravity.app` or Apple code signatures.
    - Do **not** pass `--auto-sync` or `--with-skill` unless the user explicitly asks for them.
 3. **Verify Status & Report:**
-   Run `node cli.mjs status` and tell the user they can switch among all 15 locales and original English anytime via **`Settings → Appearance → Display Language`** (or `node cli.mjs uninstall` to restore original English).
+   Run `node cli.mjs status` and tell the user they can:
+   - Switch among all 15 locales and original English anytime via **`Settings → Appearance → Display Language`**;
+   - Pause or uninstall anytime via `~/.antigravity-langpack/install.sh --stop` / `--uninstall` (macOS/Linux) or `& "$HOME\.antigravity-langpack\install.ps1" -Stop` / `-Uninstall` (Windows), or disable cold-start auto-relaunch via `node cli.mjs relaunch off`.
 
 ---
 
