@@ -22,7 +22,8 @@
     "lang": "node --disable-warning=ExperimentalWarning cli.mjs lang",
     "ai-lang": "node --disable-warning=ExperimentalWarning cli.mjs ai-lang",
     "collect": "node --disable-warning=ExperimentalWarning cli.mjs collect",
-    "sync-ai": "node --disable-warning=ExperimentalWarning cli.mjs sync-ai"
+    "sync-ai": "node --disable-warning=ExperimentalWarning cli.mjs sync-ai",
+    "update-stats": "node --disable-warning=ExperimentalWarning src/update-clone-chart.mjs"
   },
   "keywords": [
     "antigravity",

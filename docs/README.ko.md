@@ -105,6 +105,12 @@ node cli.mjs uninstall       # 제거 및 원본 영어 UI 즉시 복원 (~/.ant
 | **[antigravity-hud](https://github.com/CHANPAJN/antigravity-hud)** | Windows 네이티브 약 `236KB` 작업 표시줄·창 자석 부착형 플로팅 캡슐(내장 `csc.exe` 로컬 빌드). CDP 디버그 포트조차 건드리지 않고 오프라인 로그 읽기만으로 컨텍스트 비율, 캐시 적중률, 7일 장부 및 슬래시 명령어를 표시해 클라이언트 업데이트에 영향을 받지 않습니다. |
 | **[chrome-live-for-antigravity](https://github.com/CHANPAJN/chrome-live-for-antigravity)** | 무의존성 순정 Chrome 로그인 세션 브리지 및 `0-Token` 인라인 실시간 화면 MCP 플러그인. |
 
+## 누적 클론 추이
+
+<p align="center">
+  <img src="./assets/clone-history.svg" width="880" alt="누적 고유 Git 클론 추이" />
+</p>
+
 ## 라이선스
 
 [GNU General Public License v3.0 (GPL-3.0)](../LICENSE) 라이선스를 따릅니다.

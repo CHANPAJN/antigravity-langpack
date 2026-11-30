@@ -138,6 +138,12 @@ node cli.mjs uninstall       # 彻底卸载服务、清理快捷方式参数并�
 
 `zh-CN` 简体中文 · `zh-SG` 简体中文（英文术语） · `zh-TW` 繁體中文 · `ja` 日本語 · `ko` 한국어 · `ru` Русский · `vi` Tiếng Việt · `hi` हिन्दी · `id` Bahasa Indonesia · `th` ภาษาไทย · `es` Español · `fr` Français · `de` Deutsch · `pt` Português · `it` Italiano
 
+## 独立克隆增长趋势
+
+<p align="center">
+  <img src="./assets/clone-history.svg" width="880" alt="累计独立克隆增长趋势图" />
+</p>
+
 ## 许可协议
 
 基于 [GNU General Public License v3.0 (GPL-3.0)](../LICENSE) 开源发布。感谢 [LINUX DO](https://linux.do) 社区的交流与反馈支持。

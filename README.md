@@ -142,6 +142,12 @@ Antigravity ships frequent upstream updates and is steadily adding native capabi
 - **East & South/Southeast Asia**: `zh-CN` (简体中文) · `zh-SG` (简体中文 · English Tech Terms) · `zh-TW` (繁體中文) · `ja` (日本語) · `ko` (한국어) · `vi` (Tiếng Việt) · `th` (ภาษาไทย) · `id` (Bahasa Indonesia) · `hi` (हिन्दी)
 - **Europe & Americas**: `ru` (Русский) · `es` (Español) · `fr` (Français) · `de` (Deutsch) · `pt` (Português) · `it` (Italiano)
 
+## Adoption History
+
+<p align="center">
+  <img src="./docs/assets/clone-history.svg" width="880" alt="Cumulative Unique Git Clone History" />
+</p>
+
 ## License
 
 Released under the [GNU General Public License v3.0 (GPL-3.0)](./LICENSE). Community discussion & feedback: [LINUX DO](https://linux.do).

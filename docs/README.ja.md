@@ -105,6 +105,12 @@ node cli.mjs uninstall       # アンインストールと英語 UI への即時
 | **[antigravity-hud](https://github.com/CHANPAJN/antigravity-hud)** | Windows ネイティブ約 `236KB` のタスクバー／ウィンドウ吸着型フローティングカプセル（標準 `csc.exe` でビルド）。CDP デバッグポートすら使わず、ローカルログのオフライン読み取りのみでコンテキスト使用率・キャッシュヒット率・7日間台帳・スラッシュコマンドを表示し、本体アップデートで壊れません。 |
 | **[chrome-live-for-antigravity](https://github.com/CHANPAJN/chrome-live-for-antigravity)** | 依存ゼロでログイン済み Chrome を連携する MV3 ブリッジ＆ `0-Token` ライブプレビュー MCP プラグイン。 |
 
+## 導入・クローン推移
+
+<p align="center">
+  <img src="./assets/clone-history.svg" width="880" alt="累計ユニーク Git クローン推移" />
+</p>
+
 ## ライセンス
 
 [GNU General Public License v3.0 (GPL-3.0)](../LICENSE) の下で公開されています。

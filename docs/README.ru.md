@@ -105,6 +105,12 @@ node cli.mjs uninstall       # Удаление и возврат к англи�
 | **[antigravity-hud](https://github.com/CHANPAJN/antigravity-hud)** | Нативная плавающая капсула для панели задач и окон Windows (`~236 КБ`, сборка штатным `csc.exe`). Даже не подключается к CDP-порту — офлайн читает локальные логи (контекст %, кэш, 7-дневный учёт токенов, слэш-команды) и не ломается при любых обновлениях клиента. |
 | **[chrome-live-for-antigravity](https://github.com/CHANPAJN/chrome-live-for-antigravity)** | Мост без зависимостей для авторизованного Chrome (MV3) и MCP-плагин живого предпросмотра за `0` токенов. |
 
+## Динамика установок
+
+<p align="center">
+  <img src="./assets/clone-history.svg" width="880" alt="Динамика уникальных Git-клонирований" />
+</p>
+
 ## Лицензия
 
 Распространяется на условиях [GNU General Public License v3.0 (GPL-3.0)](../LICENSE).

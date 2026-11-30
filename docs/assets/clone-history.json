@@ -1,0 +1,58 @@
+{
+  "repo": "CHANPAJN/antigravity-langpack",
+  "updatedAt": "2026-11-30",
+  "dedupRatio": 0.9202,
+  "totalUniqueClones": 2363,
+  "totalClones": 3306,
+  "days": [
+    {
+      "date": "2026-11-22",
+      "clones": 0,
+      "uniques": 0,
+      "cumClones": 0,
+      "cumUniques": 0
+    },
+    {
+      "date": "2026-11-23",
+      "clones": 116,
+      "uniques": 41,
+      "cumClones": 116,
+      "cumUniques": 38
+    },
+    {
+      "date": "2026-11-24",
+      "clones": 143,
+      "uniques": 98,
+      "cumClones": 259,
+      "cumUniques": 128
+    },
+    {
+      "date": "2026-11-25",
+      "clones": 675,
+      "uniques": 533,
+      "cumClones": 934,
+      "cumUniques": 618
+    },
+    {
+      "date": "2026-11-26",
+      "clones": 975,
+      "uniques": 746,
+      "cumClones": 1909,
+      "cumUniques": 1305
+    },
+    {
+      "date": "2026-11-27",
+      "clones": 839,
+      "uniques": 690,
+      "cumClones": 2748,
+      "cumUniques": 1940
+    },
+    {
+      "date": "2026-11-28",
+      "clones": 558,
+      "uniques": 460,
+      "cumClones": 3306,
+      "cumUniques": 2363
+    }
+  ]
+}

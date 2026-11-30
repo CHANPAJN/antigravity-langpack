@@ -1191,3 +1191,35 @@ test('cli.mjs relaunch toggle and installer offline --stop/--uninstall flags wor
     assert.match(psStop.stdout, /already stopped\/uninstalled/i);
   }
 });
+
+test('Clone traffic history merger preserves cumulative records across rolling windows and renders clean SVG', async () => {
+  const { mergeCloneTrafficHistory, renderCloneHistorySvg } = await import('../src/update-clone-chart.mjs');
+  const firstWindow = mergeCloneTrafficHistory(null, {
+    count: 3306,
+    uniques: 2363,
+    clones: [
+      { timestamp: '2026-11-22T00:00:00Z', count: 0, uniques: 0 },
+      { timestamp: '2026-11-23T00:00:00Z', count: 116, uniques: 41 },
+      { timestamp: '2026-11-24T00:00:00Z', count: 143, uniques: 98 },
+      { timestamp: '2026-11-28T00:00:00Z', count: 3047, uniques: 2429 }
+    ]
+  });
+  assert.equal(firstWindow.totalUniqueClones, 2363);
+  assert.equal(firstWindow.totalClones, 3306);
+
+  // Simulate future window where 11-22/11-23 dropped off GitHub's 14-day API response
+  const nextWindow = mergeCloneTrafficHistory(firstWindow, {
+    count: 3200,
+    uniques: 2300,
+    clones: [
+      { timestamp: '2026-11-28T00:00:00Z', count: 3047, uniques: 2429 },
+      { timestamp: '2026-11-29T00:00:00Z', count: 400, uniques: 300 }
+    ]
+  });
+  assert.ok(nextWindow.totalUniqueClones > 2363);
+  assert.equal(nextWindow.totalClones, 3706);
+
+  const svg = renderCloneHistorySvg(firstWindow);
+  assert.match(svg, /^<svg\b/);
+  assert.match(svg, /2,363 unique/);
+});

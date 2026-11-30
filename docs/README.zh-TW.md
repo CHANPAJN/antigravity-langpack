@@ -105,6 +105,12 @@ node cli.mjs uninstall       # 解除安裝並還原原版英文介面（一鍵�
 | **[antigravity-hud](https://github.com/CHANPAJN/antigravity-hud)** | Windows 原生約 `236KB` 工作列／視窗磁吸懸浮膠囊（內建 `csc.exe` 本機編譯）。連 CDP 除錯埠都不碰，純離線唯讀日誌檢視上下文佔比、快取命中率、7 日帳本與斜線指令，用戶端任意升級皆不失效。 |
 | **[chrome-live-for-antigravity](https://github.com/CHANPAJN/chrome-live-for-antigravity)** | 零相依性原版 Chrome 登入態橋接與 `0-Token` 即時畫面預覽 MCP 外掛。 |
 
+## 獨立複製成長趨勢
+
+<p align="center">
+  <img src="./assets/clone-history.svg" width="880" alt="累計獨立複製成長趨勢圖" />
+</p>
+
 ## 授權條款
 
 採用 [GNU General Public License v3.0 (GPL-3.0)](../LICENSE) 開源授權條款。
