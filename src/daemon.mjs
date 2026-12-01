@@ -288,11 +288,30 @@ export async function runDaemonLoop({ once = false } = {}) {
   const builder = createPayloadBuilder();
   const relauncher = createRelaunchMonitor();
   const sessions = new Map();
+  let lastConnectedChannels = new Set();
   let syncing = false;
   let autoAiRunning = false;
   let lastDiscoveryMs = 0;
   let subTargetTimer = null;
+  let burstTimers = [];
   let ticks = 0;
+
+  const clearFastBursts = () => {
+    for (const t of burstTimers) clearTimeout(t);
+    burstTimers = [];
+  };
+
+  const scheduleFastConnectBursts = () => {
+    clearFastBursts();
+    for (const delayMs of [220, 520, 950, 1600, 2600]) {
+      const timer = setTimeout(() => {
+        lastDiscoveryMs = 0;
+        tick().catch(() => {});
+      }, delayMs);
+      timer.unref?.();
+      burstTimers.push(timer);
+    }
+  };
 
   const notifySubTargetCreated = () => {
     lastDiscoveryMs = 0;
@@ -422,6 +441,8 @@ export async function runDaemonLoop({ once = false } = {}) {
         }
       }
 
+      lastConnectedChannels = connectedChannels;
+
       for (const [id, s] of Array.from(sessions.entries())) {
         if (!seenTargetIds.has(id)) {
           s.close();
@@ -432,7 +453,9 @@ export async function runDaemonLoop({ once = false } = {}) {
       if (!once && config.autoRelaunchCdp) {
         const unconnected = channels.filter((c) => c.installed && !connectedChannels.has(c.channel));
         if (unconnected.length > 0) {
-          relauncher.checkAndRelaunchIfNeeded(unconnected);
+          if (relauncher.checkAndRelaunchIfNeeded(unconnected)) {
+            scheduleFastConnectBursts();
+          }
         }
       }
     } finally {
@@ -442,6 +465,7 @@ export async function runDaemonLoop({ once = false } = {}) {
 
   await tick();
   if (once) {
+    clearFastBursts();
     for (const s of sessions.values()) s.close();
     sessions.clear();
     return;
@@ -459,6 +483,33 @@ export async function runDaemonLoop({ once = false } = {}) {
       watcher.unref?.();
     }
   } catch {}
+
+  // On macOS, watch each installed channel's userDataDir lock/state changes so cold launches from the original
+  // Dock icon are intercepted within ~120ms (before the initial window paints and flashes), with >=4s cooldown.
+  if (process.platform === 'darwin') {
+    const lastWakeByChannel = new Map();
+    let macWakeTimer = null;
+    for (const ch of resolveActiveChannels('auto')) {
+      if (!ch.installed || !ch.userDataDir || !fs.existsSync(ch.userDataDir)) continue;
+      try {
+        const uw = fs.watch(ch.userDataDir, () => {
+          if (lastConnectedChannels.has(ch.channel)) return;
+          const nowMs = Date.now();
+          if (nowMs - (lastWakeByChannel.get(ch.channel) || 0) < 4000) return;
+          lastWakeByChannel.set(ch.channel, nowMs);
+          if (macWakeTimer) clearTimeout(macWakeTimer);
+          macWakeTimer = setTimeout(() => {
+            macWakeTimer = null;
+            lastDiscoveryMs = 0;
+            tick().catch(() => {});
+          }, 120);
+          macWakeTimer.unref?.();
+        });
+        uw.unref?.();
+      } catch {}
+    }
+  }
+
   setInterval(() => tick().catch(() => {}), SYNC_INTERVAL_MS);
 }
 

@@ -514,7 +514,7 @@ async function main() {
       updatedShortcuts = ensureWindowsShortcutsFlag(channels.filter((c) => c.installed).map((c) => c.exePath));
     } catch {}
     try {
-      if (process.platform === 'darwin' && args.includes('--mac-launcher')) {
+      if (process.platform === 'darwin' && !args.includes('--no-mac-launcher')) {
         macLaunchers = installMacShellLaunchers(channels.filter((c) => c.installed || c.channel === 'stable'));
       }
     } catch {}

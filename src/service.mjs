@@ -493,8 +493,29 @@ export function installMacShellLaunchers(channels = [], targetAppsDir = path.joi
     const wrapperDir = path.join(targetAppsDir, wrapperName);
     const contentsDir = path.join(wrapperDir, 'Contents');
     const macOsDir = path.join(contentsDir, 'MacOS');
+    const resDir = path.join(contentsDir, 'Resources');
 
     fs.mkdirSync(macOsDir, { recursive: true });
+
+    let copiedIcon = false;
+    try {
+      const srcResDir = path.join(sourceBundle, 'Contents', 'Resources');
+      if (fs.existsSync(srcResDir)) {
+        const icnsFiles = fs
+          .readdirSync(srcResDir)
+          .filter((f) => f.toLowerCase().endsWith('.icns'))
+          .sort((a, b) => {
+            const sa = fs.statSync(path.join(srcResDir, a), { throwIfNoEntry: false })?.size || 0;
+            const sb = fs.statSync(path.join(srcResDir, b), { throwIfNoEntry: false })?.size || 0;
+            return sb - sa;
+          });
+        if (icnsFiles.length > 0) {
+          fs.mkdirSync(resDir, { recursive: true });
+          fs.copyFileSync(path.join(srcResDir, icnsFiles[0]), path.join(resDir, 'app.icns'));
+          copiedIcon = true;
+        }
+      }
+    } catch {}
 
     const launcherSh =
       [
@@ -518,18 +539,21 @@ export function installMacShellLaunchers(channels = [], targetAppsDir = path.joi
             ? 'io.github.antigravity-langpack.launcher.insiders'
             : 'io.github.antigravity-langpack.launcher.stable';
 
-    const infoPlist =
-      [
-        '<?xml version="1.0" encoding="UTF-8"?>',
-        '<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">',
-        '<plist version="1.0"><dict>',
-        `  <key>CFBundleName</key><string>${appName} (i18n)</string>`,
-        `  <key>CFBundleIdentifier</key><string>${bundleId}</string>`,
-        '  <key>CFBundleVersion</key><string>1.2.0</string>',
-        '  <key>CFBundlePackageType</key><string>APPL</string>',
-        '  <key>CFBundleExecutable</key><string>launch</string>',
-        '</dict></plist>'
-      ].join('\n') + '\n';
+    const plistLines = [
+      '<?xml version="1.0" encoding="UTF-8"?>',
+      '<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">',
+      '<plist version="1.0"><dict>',
+      `  <key>CFBundleName</key><string>${appName} (i18n)</string>`,
+      `  <key>CFBundleIdentifier</key><string>${bundleId}</string>`,
+      '  <key>CFBundleVersion</key><string>1.2.0</string>',
+      '  <key>CFBundlePackageType</key><string>APPL</string>',
+      '  <key>CFBundleExecutable</key><string>launch</string>'
+    ];
+    if (copiedIcon) {
+      plistLines.push('  <key>CFBundleIconFile</key><string>app.icns</string>');
+    }
+    plistLines.push('</dict></plist>');
+    const infoPlist = plistLines.join('\n') + '\n';
 
     fs.writeFileSync(path.join(contentsDir, 'Info.plist'), infoPlist, 'utf8');
     created.push(wrapperDir);
