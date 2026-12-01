@@ -24,6 +24,11 @@ const AUTO_AI_COOLDOWN_MS = 12 * 60 * 60 * 1000;
 const AUTO_AI_STATE_FILE = path.join(os.tmpdir(), 'antigravity-langpack-autosync.json');
 const BINDING_NAME = '__agi18n_switch_locale';
 
+const existingNoProxy = process.env.NO_PROXY || process.env.no_proxy || '';
+if (!existingNoProxy.includes('127.0.0.1')) {
+  process.env.NO_PROXY = existingNoProxy ? `${existingNoProxy},127.0.0.1,localhost` : '127.0.0.1,localhost';
+}
+
 export async function fetchDevToolsPages(port) {
   if (!port) return [];
   try {
@@ -484,9 +489,9 @@ export async function runDaemonLoop({ once = false } = {}) {
     }
   } catch {}
 
-  // On macOS, watch each installed channel's userDataDir lock/state changes so cold launches from the original
-  // Dock icon are intercepted within ~120ms (before the initial window paints and flashes), with >=4s cooldown.
-  if (process.platform === 'darwin') {
+  // On macOS & Windows, watch each installed channel's userDataDir lock/state changes so cold launches without
+  // the CDP flag are intercepted within ~120ms (before the initial window paints), with >=4s cooldown.
+  if (process.platform === 'darwin' || process.platform === 'win32') {
     const lastWakeByChannel = new Map();
     let macWakeTimer = null;
     for (const ch of resolveActiveChannels('auto')) {

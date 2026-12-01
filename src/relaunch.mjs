@@ -226,7 +226,12 @@ export function parsePosixHostProcessRow(row, platform = process.platform) {
   const pid = Number.parseInt(m[1], 10);
   const ageSec = parsePosixElapsedSeconds(m[2]);
   const cmd = m[3];
-  if (!pid || /--type=|--crashpad|Helper(?:\s|\.|\/)|sidecar_sdk|--ms-enable-electron-run-as-node/i.test(cmd)) {
+  if (
+    !pid ||
+    /--type=|--crashpad|Helper(?:\s|\.|\/)|sidecar_sdk|--ms-enable-electron-run-as-node|\.(?:mjs|cjs|js)(?:\s|"|'|$)/i.test(
+      cmd
+    )
+  ) {
     return null;
   }
 
@@ -283,12 +288,12 @@ export function parsePosixHostProcessRow(row, platform = process.platform) {
 export function ensureWindowsShortcutsFlag(targetExePaths = []) {
   if (process.platform !== 'win32') return 0;
   const validExes = targetExePaths.filter(Boolean);
-  if (validExes.length === 0) return 0;
 
   const escapedList = validExes.map((e) => `'${String(e).replace(/'/g, "''")}'`).join(', ');
   const psScript = [
     `$ErrorActionPreference = 'SilentlyContinue'`,
     `$targets = @(${escapedList})`,
+    `$agLeaves = @('Antigravity.exe', 'Antigravity - Insiders.exe', 'Antigravity IDE.exe')`,
     `$updated = 0`,
     `$sh = New-Object -ComObject WScript.Shell`,
     `$dirs = @(`,
@@ -297,17 +302,23 @@ export function ensureWindowsShortcutsFlag(targetExePaths = []) {
     `  (Join-Path $env:APPDATA 'Microsoft\\Windows\\Start Menu\\Programs'),`,
     `  [Environment]::GetFolderPath('CommonPrograms'),`,
     `  (Join-Path $env:APPDATA 'Microsoft\\Internet Explorer\\Quick Launch\\User Pinned\\TaskBar')`,
-    `)`,
+    `) | Select-Object -Unique`,
     `foreach ($d in $dirs) {`,
-    `  if (Test-Path -LiteralPath $d) {`,
-    `    Get-ChildItem -LiteralPath $d -Recurse -File | Where-Object { $_.Name -like '*Antigravity*.lnk' -or $_.Name -like '*Visual Studio Code*.lnk' -or $_.Name -like '*VS Code*.lnk' } | ForEach-Object {`,
+    `  if ($d -and (Test-Path -LiteralPath $d)) {`,
+    `    Get-ChildItem -LiteralPath $d -Recurse -File -Filter '*.lnk' | ForEach-Object {`,
     `      $s = $sh.CreateShortcut($_.FullName)`,
-    `      foreach ($exe in $targets) {`,
-    `        if (($s.TargetPath -ieq $exe) -and ($s.Arguments -notmatch '--remote-debugging-port')) {`,
-    `          $s.Arguments = ('--remote-debugging-port=0 ' + [string]$s.Arguments).Trim()`,
-    `          $s.Save()`,
-    `          $updated++`,
-    `        }`,
+    `      $tp = [string]$s.TargetPath`,
+    `      if (-not $tp) { return }`,
+    `      $leaf = [System.IO.Path]::GetFileName($tp)`,
+    `      $matched = $false`,
+    `      foreach ($al in $agLeaves) { if ($leaf -ieq $al) { $matched = $true; break } }`,
+    `      if (-not $matched) {`,
+    `        foreach ($exe in $targets) { if ($tp -ieq $exe) { $matched = $true; break } }`,
+    `      }`,
+    `      if ($matched -and ($s.Arguments -notmatch '--remote-debugging-port')) {`,
+    `        $s.Arguments = ('--remote-debugging-port=0 ' + [string]$s.Arguments).Trim()`,
+    `        $s.Save()`,
+    `        $updated++`,
     `      }`,
     `    }`,
     `  }`,
@@ -326,12 +337,12 @@ export function ensureWindowsShortcutsFlag(targetExePaths = []) {
 export function removeWindowsShortcutsFlag(targetExePaths = []) {
   if (process.platform !== 'win32') return 0;
   const validExes = targetExePaths.filter(Boolean);
-  if (validExes.length === 0) return 0;
 
   const escapedList = validExes.map((e) => `'${String(e).replace(/'/g, "''")}'`).join(', ');
   const psScript = [
     `$ErrorActionPreference = 'SilentlyContinue'`,
     `$targets = @(${escapedList})`,
+    `$agLeaves = @('Antigravity.exe', 'Antigravity - Insiders.exe', 'Antigravity IDE.exe')`,
     `$restored = 0`,
     `$sh = New-Object -ComObject WScript.Shell`,
     `$dirs = @(`,
@@ -340,17 +351,23 @@ export function removeWindowsShortcutsFlag(targetExePaths = []) {
     `  (Join-Path $env:APPDATA 'Microsoft\\Windows\\Start Menu\\Programs'),`,
     `  [Environment]::GetFolderPath('CommonPrograms'),`,
     `  (Join-Path $env:APPDATA 'Microsoft\\Internet Explorer\\Quick Launch\\User Pinned\\TaskBar')`,
-    `)`,
+    `) | Select-Object -Unique`,
     `foreach ($d in $dirs) {`,
-    `  if (Test-Path -LiteralPath $d) {`,
-    `    Get-ChildItem -LiteralPath $d -Recurse -File | Where-Object { $_.Name -like '*Antigravity*.lnk' -or $_.Name -like '*Visual Studio Code*.lnk' -or $_.Name -like '*VS Code*.lnk' } | ForEach-Object {`,
+    `  if ($d -and (Test-Path -LiteralPath $d)) {`,
+    `    Get-ChildItem -LiteralPath $d -Recurse -File -Filter '*.lnk' | ForEach-Object {`,
     `      $s = $sh.CreateShortcut($_.FullName)`,
-    `      foreach ($exe in $targets) {`,
-    `        if (($s.TargetPath -ieq $exe) -and ($s.Arguments -match '(?:^|\\s)--remote-debugging-port=0(?:\\s|$)')) {`,
-    `          $s.Arguments = (([string]$s.Arguments -replace '(?:^|\\s+)--remote-debugging-port=0(?=\\s|$)', ' ') -replace '\\s+', ' ').Trim()`,
-    `          $s.Save()`,
-    `          $restored++`,
-    `        }`,
+    `      $tp = [string]$s.TargetPath`,
+    `      if (-not $tp) { return }`,
+    `      $leaf = [System.IO.Path]::GetFileName($tp)`,
+    `      $matched = $false`,
+    `      foreach ($al in $agLeaves) { if ($leaf -ieq $al) { $matched = $true; break } }`,
+    `      if (-not $matched) {`,
+    `        foreach ($exe in $targets) { if ($tp -ieq $exe) { $matched = $true; break } }`,
+    `      }`,
+    `      if ($matched -and ($s.Arguments -match '(?:^|\\s)--remote-debugging-port=0(?:\\s|$)')) {`,
+    `        $s.Arguments = (([string]$s.Arguments -replace '(?:^|\\s+)--remote-debugging-port=0(?=\\s|$)', ' ') -replace '\\s+', ' ').Trim()`,
+    `        $s.Save()`,
+    `        $restored++`,
     `      }`,
     `    }`,
     `  }`,
@@ -367,13 +384,13 @@ export function removeWindowsShortcutsFlag(targetExePaths = []) {
 }
 
 export function createRelaunchMonitor() {
-  const exemptedByChannel = new Map();
+  const exemptedPids = new Set();
   const nonHostPidCache = new Set();
   let busy = false;
 
   function pruneDeadPids() {
-    for (const [ch, pid] of Array.from(exemptedByChannel.entries())) {
-      if (!isProcessAlive(pid)) exemptedByChannel.delete(ch);
+    for (const pid of Array.from(exemptedPids)) {
+      if (!isProcessAlive(pid)) exemptedPids.delete(pid);
     }
     for (const pid of Array.from(nonHostPidCache)) {
       if (!isProcessAlive(pid)) nonHostPidCache.delete(pid);
@@ -387,8 +404,6 @@ export function createRelaunchMonitor() {
       const pendingImages = [];
       for (const chInfo of unconnectedChannels) {
         if (!chInfo.installed) continue;
-        const exemptPid = exemptedByChannel.get(chInfo.channel);
-        if (exemptPid && isProcessAlive(exemptPid)) continue;
         pendingImages.push({
           channel: chInfo.channel,
           imageName:
@@ -415,7 +430,7 @@ export function createRelaunchMonitor() {
             const m = line.trim().match(/^"([^"]+)","(\d+)"/);
             if (m && m[1].toLowerCase() === item.imageName.toLowerCase()) {
               const pid = Number.parseInt(m[2], 10);
-              if (pid > 0 && !nonHostPidCache.has(pid)) anyCandidateAlive = true;
+              if (pid > 0 && !nonHostPidCache.has(pid) && !exemptedPids.has(pid)) anyCandidateAlive = true;
             }
           }
         }
@@ -434,7 +449,7 @@ export function createRelaunchMonitor() {
         `foreach ($p in $list) {`,
         `  $id = [int]$p.ProcessId`,
         `  $cmd = [string]$p.CommandLine`,
-        `  if ($cmd -match '--type=|--crashpad|--utility-sub-type=|--import=|sidecar_sdk|--ms-enable-electron-run-as-node') { $workers += $id; continue }`,
+        `  if ($cmd -match '--type=|--crashpad|--utility-sub-type=|--import=|sidecar_sdk|--ms-enable-electron-run-as-node|\\.(?:mjs|cjs|js)(?:\\s|"|''|$)') { $workers += $id; continue }`,
         `  $age = if ($p.CreationDate) { [Math]::Max(0, [int][Math]::Round(($now - ([DateTime]$p.CreationDate).ToUniversalTime()).TotalSeconds)) } else { 99999 }`,
         `  $hosts += @{ pid = $id; name = [string]$p.Name; exe = [string]$p.ExecutablePath; cmd = $cmd; ageSec = $age }`,
         `}`,
@@ -488,8 +503,6 @@ export function createRelaunchMonitor() {
     const eligibleSet = new Set();
     for (const chInfo of unconnectedChannels) {
       if (!chInfo.installed) continue;
-      const exemptPid = exemptedByChannel.get(chInfo.channel);
-      if (exemptPid && isProcessAlive(exemptPid)) continue;
       eligibleSet.add(chInfo.channel);
     }
     if (eligibleSet.size === 0) return [];
@@ -499,7 +512,7 @@ export function createRelaunchMonitor() {
     const results = [];
     for (const row of String(ps.stdout).split(/\r?\n/)) {
       const parsed = parsePosixHostProcessRow(row, process.platform);
-      if (parsed && eligibleSet.has(parsed.channel)) results.push(parsed);
+      if (parsed && eligibleSet.has(parsed.channel) && !exemptedPids.has(parsed.pid)) results.push(parsed);
     }
     return results;
   }
@@ -515,19 +528,19 @@ export function createRelaunchMonitor() {
     const now = Date.now();
 
     for (const proc of procs) {
-      if (!proc.pid || proc.hasCdpFlag) continue;
+      if (!proc.pid || proc.hasCdpFlag || exemptedPids.has(proc.pid)) continue;
       const chInfo = unconnectedChannels.find((c) => c.channel === proc.channel);
       if (!chInfo) continue;
 
       const maxAgeSec = proc.hasUpdatedFlag ? 25 : 15;
       if (proc.ageSec > maxAgeSec || hasRecentConversationWrite(chInfo.conversationsDir, 15000)) {
-        exemptedByChannel.set(proc.channel, proc.pid);
+        exemptedPids.add(proc.pid);
         continue;
       }
 
       const recentPids = Array.isArray(guard.handledPids) ? guard.handledPids : [];
       if (recentPids.includes(proc.pid) || now - (Number(guard.lastAtMs) || 0) < 60000) {
-        exemptedByChannel.set(proc.channel, proc.pid);
+        exemptedPids.add(proc.pid);
         continue;
       }
 
@@ -563,7 +576,7 @@ export function createRelaunchMonitor() {
           sleepBlocking(80);
         }
         if (isProcessAlive(proc.pid)) {
-          exemptedByChannel.set(proc.channel, proc.pid);
+          exemptedPids.add(proc.pid);
           return false;
         }
         sleepBlocking(150);
