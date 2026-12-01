@@ -19,6 +19,7 @@ One lightweight daemon syncs matching VS Code host language packs (where availab
 <p>
   <img src="./docs/assets/badge-antigravity.svg" alt="Compatible with Antigravity 2.35+, IDE & VS Code" />
   <img src="./docs/assets/badge-vscode.svg" alt="Official VS Code Extension Supported" />
+  <a href="#install-history"><img src="./docs/assets/badge-clones.svg" alt="Unique Git Clones" /></a>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-blue?style=flat-square" alt="GPL-3.0 License" /></a>
   <a href="https://linux.do"><img src="https://img.shields.io/badge/Community-LINUX%20DO-1C1C1E?style=flat-square&logo=linux&logoColor=34D399" alt="LINUX DO Community" /></a>
 </p>
@@ -142,8 +143,9 @@ Antigravity ships frequent upstream updates and is steadily adding native capabi
 - **East & South/Southeast Asia**: `zh-CN` (简体中文) · `zh-SG` (简体中文 · English Tech Terms) · `zh-TW` (繁體中文) · `ja` (日本語) · `ko` (한국어) · `vi` (Tiếng Việt) · `th` (ภาษาไทย) · `id` (Bahasa Indonesia) · `hi` (हिन्दी)
 - **Europe & Americas**: `ru` (Русский) · `es` (Español) · `fr` (Français) · `de` (Deutsch) · `pt` (Português) · `it` (Italiano)
 
-## Adoption History
+## Install History
 
+<a id="install-history"></a>
 <p align="center">
   <img src="./docs/assets/clone-history.svg" width="880" alt="Cumulative Unique Git Clone History" />
 </p>

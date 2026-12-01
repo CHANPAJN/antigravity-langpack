@@ -17,6 +17,7 @@
 <p>
   <img src="./assets/badge-antigravity.svg" alt="Antigravity 2.35+ · IDE · VS Code" />
   <img src="./assets/badge-vscode.svg" alt="VS Code 공식 확장 지원" />
+  <a href="#install-history"><img src="./assets/badge-clones.svg" alt="누적 고유 클론 수" /></a>
   <a href="../LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-blue?style=flat-square" alt="GPL-3.0 License" /></a>
 </p>
 
@@ -107,6 +108,7 @@ node cli.mjs uninstall       # 제거 및 원본 영어 UI 즉시 복원 (~/.ant
 
 ## 누적 클론 추이
 
+<a id="install-history"></a>
 <p align="center">
   <img src="./assets/clone-history.svg" width="880" alt="누적 고유 Git 클론 추이" />
 </p>

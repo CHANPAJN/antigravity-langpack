@@ -17,6 +17,7 @@
 <p>
   <img src="./assets/badge-antigravity.svg" alt="Antigravity 2.35+ · IDE · VS Code" />
   <img src="./assets/badge-vscode.svg" alt="Поддержка расширения VS Code" />
+  <a href="#install-history"><img src="./assets/badge-clones.svg" alt="Уникальные клонирования" /></a>
   <a href="../LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-blue?style=flat-square" alt="GPL-3.0 License" /></a>
 </p>
 
@@ -185,6 +186,7 @@ rules:
 
 ## Динамика установок
 
+<a id="install-history"></a>
 <p align="center">
   <img src="./assets/clone-history.svg" width="880" alt="Динамика уникальных Git-клонирований" />
 </p>

@@ -12,6 +12,7 @@ const REPO_SLUG = 'CHANPAJN/antigravity-langpack';
 const ASSETS_DIR = path.join(PROJECT_ROOT, 'docs', 'assets');
 const HISTORY_JSON_PATH = path.join(ASSETS_DIR, 'clone-history.json');
 const CHART_SVG_PATH = path.join(ASSETS_DIR, 'clone-history.svg');
+const BADGE_SVG_PATH = path.join(ASSETS_DIR, 'badge-clones.svg');
 
 function resolveGhExecutable() {
   if (process.env.GH_BIN && fs.existsSync(process.env.GH_BIN)) {
@@ -333,6 +334,18 @@ export function renderCloneHistorySvg(ledger) {
   ].join('\n');
 }
 
+export function renderCloneBadgeSvg(ledger) {
+  const countStr = formatNum(ledger?.totalUniqueClones || 0);
+  const label = 'Unique Clones';
+  const leftW = 90;
+  const rightTextLen = Math.max(24, Math.round(countStr.length * 6.8));
+  const rightW = rightTextLen + 12;
+  const totalW = leftW + rightW;
+  const leftCenterX = Math.round((leftW / 2) * 10);
+  const rightCenterX = Math.round((leftW + rightW / 2) * 10);
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${totalW}" height="20" role="img" aria-label="${label}: ${countStr}"><title>${label}: ${countStr}</title><g shape-rendering="crispEdges"><rect width="${leftW}" height="20" fill="#363636"/><rect x="${leftW}" width="${rightW}" height="20" fill="#2563eb"/></g><g fill="#fff" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" text-rendering="geometricPrecision" font-size="110"><text x="${leftCenterX}" y="140" textLength="780" transform="scale(.1)">${label}</text><text x="${rightCenterX}" y="140" textLength="${rightTextLen * 10}" transform="scale(.1)">${countStr}</text></g></svg>\n`;
+}
+
 function main() {
   fs.mkdirSync(ASSETS_DIR, { recursive: true });
   let existing = null;
@@ -349,6 +362,9 @@ function main() {
   const svg = renderCloneHistorySvg(updatedLedger);
   fs.writeFileSync(CHART_SVG_PATH, svg, 'utf8');
 
+  const badgeSvg = renderCloneBadgeSvg(updatedLedger);
+  fs.writeFileSync(BADGE_SVG_PATH, badgeSvg, 'utf8');
+
   console.log(
     JSON.stringify(
       {
@@ -356,7 +372,8 @@ function main() {
         totalUniqueClones: updatedLedger.totalUniqueClones,
         totalClones: updatedLedger.totalClones,
         daysRecorded: updatedLedger.days.length,
-        svgPath: path.relative(PROJECT_ROOT, CHART_SVG_PATH)
+        svgPath: path.relative(PROJECT_ROOT, CHART_SVG_PATH),
+        badgePath: path.relative(PROJECT_ROOT, BADGE_SVG_PATH)
       },
       null,
       2

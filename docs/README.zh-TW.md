@@ -17,6 +17,7 @@
 <p>
   <img src="./assets/badge-antigravity.svg" alt="相容 Antigravity 2.35+、IDE 與 VS Code" />
   <img src="./assets/badge-vscode.svg" alt="支援 VS Code 官方擴充套件版" />
+  <a href="#install-history"><img src="./assets/badge-clones.svg" alt="累計獨立複製" /></a>
   <a href="../LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-blue?style=flat-square" alt="GPL-3.0 License" /></a>
 </p>
 
@@ -107,6 +108,7 @@ node cli.mjs uninstall       # 解除安裝並還原原版英文介面（一鍵�
 
 ## 獨立複製成長趨勢
 
+<a id="install-history"></a>
 <p align="center">
   <img src="./assets/clone-history.svg" width="880" alt="累計獨立複製成長趨勢圖" />
 </p>
