@@ -17,7 +17,7 @@
 <p>
   <img src="./assets/badge-antigravity.svg" alt="兼容 Antigravity 2.35+、IDE 与 VS Code" />
   <img src="./assets/badge-vscode.svg" alt="支持 VS Code 官方插件版" />
-  <a href="#install-history"><img src="./assets/badge-clones.svg" alt="累计独立克隆" /></a>
+  <a href="#install-history"><img src="https://raw.githubusercontent.com/CHANPAJN/antigravity-langpack/main/docs/assets/badge-clones.svg?v=4019" alt="累计独立克隆" /></a>
   <a href="../LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-blue?style=flat-square" alt="GPL-3.0 License" /></a>
   <a href="https://linux.do"><img src="https://img.shields.io/badge/Community-LINUX%20DO-1C1C1E?style=flat-square&logo=linux&logoColor=34D399" alt="LINUX DO" /></a>
 </p>
@@ -221,7 +221,7 @@ rules:
 
 <a id="install-history"></a>
 <p align="center">
-  <img src="./assets/clone-history.svg" width="880" alt="累计独立克隆增长趋势图" />
+  <img src="https://raw.githubusercontent.com/CHANPAJN/antigravity-langpack/main/docs/assets/clone-history.svg?v=4019" width="880" alt="累计独立克隆增长趋势图" />
 </p>
 
 ## 许可协议

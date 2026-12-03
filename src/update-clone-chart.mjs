@@ -13,6 +13,15 @@ const ASSETS_DIR = path.join(PROJECT_ROOT, 'docs', 'assets');
 const HISTORY_JSON_PATH = path.join(ASSETS_DIR, 'clone-history.json');
 const CHART_SVG_PATH = path.join(ASSETS_DIR, 'clone-history.svg');
 const BADGE_SVG_PATH = path.join(ASSETS_DIR, 'badge-clones.svg');
+const RAW_ASSETS_BASE = `https://raw.githubusercontent.com/${REPO_SLUG}/main/docs/assets`;
+const README_FILES = [
+  'README.md',
+  'docs/README.zh-CN.md',
+  'docs/README.zh-TW.md',
+  'docs/README.ja.md',
+  'docs/README.ko.md',
+  'docs/README.ru.md'
+];
 
 function resolveGhExecutable() {
   if (process.env.GH_BIN && fs.existsSync(process.env.GH_BIN)) {
@@ -346,6 +355,27 @@ export function renderCloneBadgeSvg(ledger) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${totalW}" height="20" role="img" aria-label="${label}: ${countStr}"><title>${label}: ${countStr}</title><g shape-rendering="crispEdges"><rect width="${leftW}" height="20" fill="#363636"/><rect x="${leftW}" width="${rightW}" height="20" fill="#2563eb"/></g><g fill="#fff" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" text-rendering="geometricPrecision" font-size="110"><text x="${leftCenterX}" y="140" textLength="780" transform="scale(.1)">${label}</text><text x="${rightCenterX}" y="140" textLength="${rightTextLen * 10}" transform="scale(.1)">${countStr}</text></g></svg>\n`;
 }
 
+export function syncReadmeAssetUrls(versionTag) {
+  const ver = encodeURIComponent(String(versionTag || '').trim() || '1');
+  const badgeUrl = `${RAW_ASSETS_BASE}/badge-clones.svg?v=${ver}`;
+  const chartUrl = `${RAW_ASSETS_BASE}/clone-history.svg?v=${ver}`;
+  let updatedFiles = 0;
+
+  for (const rel of README_FILES) {
+    const fp = path.join(PROJECT_ROOT, rel);
+    if (!fs.existsSync(fp)) continue;
+    const orig = fs.readFileSync(fp, 'utf8');
+    const next = orig
+      .replace(/(?:https:\/\/raw\.githubusercontent\.com\/[^"'\s]+\/|\.\.?\/(?:docs\/)?assets\/)badge-clones\.svg(?:\?v=[^"'\s]*)?/g, badgeUrl)
+      .replace(/(?:https:\/\/raw\.githubusercontent\.com\/[^"'\s]+\/|\.\.?\/(?:docs\/)?assets\/)clone-history\.svg(?:\?v=[^"'\s]*)?/g, chartUrl);
+    if (next !== orig) {
+      fs.writeFileSync(fp, next, 'utf8');
+      updatedFiles++;
+    }
+  }
+  return updatedFiles;
+}
+
 function main() {
   fs.mkdirSync(ASSETS_DIR, { recursive: true });
   let existing = null;
@@ -365,6 +395,8 @@ function main() {
   const badgeSvg = renderCloneBadgeSvg(updatedLedger);
   fs.writeFileSync(BADGE_SVG_PATH, badgeSvg, 'utf8');
 
+  const readmesUpdated = syncReadmeAssetUrls(updatedLedger.totalUniqueClones);
+
   console.log(
     JSON.stringify(
       {
@@ -372,6 +404,7 @@ function main() {
         totalUniqueClones: updatedLedger.totalUniqueClones,
         totalClones: updatedLedger.totalClones,
         daysRecorded: updatedLedger.days.length,
+        readmesUpdated,
         svgPath: path.relative(PROJECT_ROOT, CHART_SVG_PATH),
         badgePath: path.relative(PROJECT_ROOT, BADGE_SVG_PATH)
       },

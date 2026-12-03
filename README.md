@@ -19,7 +19,7 @@ One lightweight daemon syncs matching VS Code host language packs (where availab
 <p>
   <img src="./docs/assets/badge-antigravity.svg" alt="Compatible with Antigravity 2.35+, IDE & VS Code" />
   <img src="./docs/assets/badge-vscode.svg" alt="Official VS Code Extension Supported" />
-  <a href="#install-history"><img src="./docs/assets/badge-clones.svg" alt="Unique Git Clones" /></a>
+  <a href="#install-history"><img src="https://raw.githubusercontent.com/CHANPAJN/antigravity-langpack/main/docs/assets/badge-clones.svg?v=4019" alt="Unique Git Clones" /></a>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-blue?style=flat-square" alt="GPL-3.0 License" /></a>
   <a href="https://linux.do"><img src="https://img.shields.io/badge/Community-LINUX%20DO-1C1C1E?style=flat-square&logo=linux&logoColor=34D399" alt="LINUX DO Community" /></a>
 </p>
@@ -147,7 +147,7 @@ Antigravity ships frequent upstream updates and is steadily adding native capabi
 
 <a id="install-history"></a>
 <p align="center">
-  <img src="./docs/assets/clone-history.svg" width="880" alt="Cumulative Unique Git Clone History" />
+  <img src="https://raw.githubusercontent.com/CHANPAJN/antigravity-langpack/main/docs/assets/clone-history.svg?v=4019" width="880" alt="Cumulative Unique Git Clone History" />
 </p>
 
 ## License

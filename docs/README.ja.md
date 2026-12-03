@@ -17,7 +17,7 @@
 <p>
   <img src="./assets/badge-antigravity.svg" alt="Antigravity 2.35+ · IDE · VS Code" />
   <img src="./assets/badge-vscode.svg" alt="VS Code 公式拡張機能対応" />
-  <a href="#install-history"><img src="./assets/badge-clones.svg" alt="累計ユニーク Clone 数" /></a>
+  <a href="#install-history"><img src="https://raw.githubusercontent.com/CHANPAJN/antigravity-langpack/main/docs/assets/badge-clones.svg?v=4019" alt="累計ユニーク Clone 数" /></a>
   <a href="../LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-blue?style=flat-square" alt="GPL-3.0 License" /></a>
 </p>
 
@@ -110,7 +110,7 @@ node cli.mjs uninstall       # アンインストールと英語 UI への即時
 
 <a id="install-history"></a>
 <p align="center">
-  <img src="./assets/clone-history.svg" width="880" alt="累計ユニーク Git クローン推移" />
+  <img src="https://raw.githubusercontent.com/CHANPAJN/antigravity-langpack/main/docs/assets/clone-history.svg?v=4019" width="880" alt="累計ユニーク Git クローン推移" />
 </p>
 
 ## ライセンス
