@@ -2,8 +2,12 @@
 
 # antigravity-langpack
 
-**Google Antigravity（正式版 Stable & 预览版 Insiders）**、**Antigravity IDE** 与 **VS Code 官方插件版（`Google.google-antigravity`）** 纯文本原生多语言界面包。  
-同一个轻量守护进程按所选语种自动同步对应的 IDE 外壳语言包，并将官方语言包覆盖不到的**右侧 Agent 面板、Antigravity Settings 专属设置页、斜杠命令与内置技能说明、Swarm 协作看板、系统通知卡片、按需上下文菜单与行内 Diff/补全按钮**实时本地化——不改 app.asar、保留 macOS 官方公证签名，内置 15 套离线词库（每套 2,893 条）。
+<p>
+  <b>✨ 一次安装，客户端版本更新永不掉翻译。</b><br />
+  无论是正式版升级还是高频日更的 <b>Insiders</b> 自动更新，界面汉化始终自动生效——无需每次更新后重打补丁，不改 <code>app.asar</code>，完整保留 macOS 官方公证签名。
+</p>
+
+覆盖 **Google Antigravity（Stable &amp; Insiders）**、**Antigravity IDE** 与 **VS Code 官方插件版（`Google.google-antigravity`）** 的纯文本原生多语言包（**内置 15 套离线词库 × 2,893 条**），自动同步 IDE 外壳语言包，并将官方语言包覆盖不到的**右侧 Agent 面板、Antigravity Settings 专属设置页、插件市场、斜杠命令与内置技能说明、Swarm 协作看板、系统通知卡片、上下文菜单与行内按钮**实时本地化。
 
 <p>
   <a href="../README.md">English</a> ·
@@ -15,6 +19,7 @@
 </p>
 
 <p>
+  <a href="#架构与透明边界"><img src="./assets/badge-updates.svg" alt="客户端升级永不掉翻译" /></a>
   <img src="./assets/badge-antigravity.svg" alt="兼容 Antigravity 2.35+、IDE 与 VS Code" />
   <img src="./assets/badge-vscode.svg" alt="支持 VS Code 官方插件版" />
   <a href="#install-history"><img src="https://raw.githubusercontent.com/CHANPAJN/antigravity-langpack/main/docs/assets/badge-clones.svg?v=4019" alt="累计独立克隆" /></a>
@@ -120,6 +125,7 @@ node cli.mjs uninstall       # 彻底卸载服务、清理快捷方式参数并�
 
 ## 架构与透明边界
 
+- **客户端任意升级永不掉翻译（免重复打补丁）**：传统汉化补丁直接拆改安装目录内的 `app.asar`，官方每次自动更新都会把补丁覆盖清空打回英文（macOS 还会破坏签名触发“应用已损坏”拦截）。本项目完全独立驻留于用户目录（`~/.antigravity-langpack`），随窗口打开自动挂载词库，客户端覆盖升级对其零影响；遇到新版上游新增词条还可随时运行 `node cli.mjs sync-ai` 增量补齐。
 - **四端按需同频接管（Stable + Insiders + IDE + VS Code 插件版）**：零额外后台进程，装一次同时覆盖桌面端、`Antigravity IDE` 以及安装了 `Google.google-antigravity` 扩展的原版 VS Code（未安装该扩展的普通 VS Code 保持零触碰），在任一端 `设置 → 外观` 切换语言即可同步生效。
 - **无侵入事件流挂载**：守护进程仅通过 `127.0.0.1` 建立单条持久化 CDP WebSocket（监听 `Page.frameNavigated`、`Target.targetCreated` 与 `Runtime.bindingCalled`，空闲 CPU 约 `0.0%`），不触碰客户端安装目录与 `app.asar`。
 - **DOM 隔离、按需上下文菜单与 `WeakMap` 还原**：严格跳过 Monaco 代码编辑器、左侧文件树、顶部代码标签页、用户自定义目录/分组/分支名、集成终端、代码块与插件原生文档，同时精准覆盖系统通知气泡与瞬时触发的上下文菜单（待机与流式输出零额外开销）；通过 `WeakMap` 保存原始文本节点，切换语言或切回英文时内存级直接还原。

@@ -2,8 +2,12 @@
 
 # antigravity-langpack
 
-**Google Antigravity（Stable & Insiders）**、**Antigravity IDE** 與 **VS Code 官方擴充套件版（`Google.google-antigravity`）** 純文字原生多語系介面包。  
-同一個輕量背景服務按所選語系自動同步對應之 IDE 外殼語言包，並將官方語言包未涵蓋的**右側 Agent 面板、Antigravity Settings 專屬設定頁、斜線指令說明、Swarm 協作看板與行內 Diff/補全按鈕**即時在地化——免改 app.asar、保留 macOS 官方公證簽章，內建 15 套離線詞庫（每套 2,893 條）。
+<p>
+  <b>✨ 一次安裝，用戶端版本更新永不掉翻譯。</b><br />
+  無論是正式版升級或頻繁自動更新的 <b>Insiders</b>，中文化介面皆自動持續生效——無須每次更新後重新修補，免改 <code>app.asar</code>，完整保留 macOS 官方公證簽章。
+</p>
+
+涵蓋 **Google Antigravity（Stable &amp; Insiders）**、**Antigravity IDE** 與 **VS Code 官方擴充套件版（`Google.google-antigravity`）** 的純文字原生多語系介面包（**內建 15 套離線詞庫 × 2,893 條**），自動同步 IDE 外殼語言包，並將官方語言包未涵蓋的**右側 Agent 面板、Antigravity Settings 專屬設定頁、外掛市集、斜線指令說明、Swarm 協作看板與行內按鈕**即時在地化。
 
 <p>
   <a href="../README.md">English</a> ·
@@ -15,6 +19,7 @@
 </p>
 
 <p>
+  <a href="#架構與隱私邊界"><img src="./assets/badge-updates.svg" alt="用戶端升級永不掉翻譯" /></a>
   <img src="./assets/badge-antigravity.svg" alt="相容 Antigravity 2.35+、IDE 與 VS Code" />
   <img src="./assets/badge-vscode.svg" alt="支援 VS Code 官方擴充套件版" />
   <a href="#install-history"><img src="https://raw.githubusercontent.com/CHANPAJN/antigravity-langpack/main/docs/assets/badge-clones.svg?v=4019" alt="累計獨立複製" /></a>
@@ -93,7 +98,8 @@ node cli.mjs uninstall       # 解除安裝並還原原版英文介面（一鍵�
 
 ## 架構與隱私邊界
 
-- **零修改掛載**：透過 `127.0.0.1` 單一持久化 CDP WebSocket 事件驅動（閒置 CPU 約 `0.0%`），不修改 `app.asar` 與安裝目錄，常規更新免重打修補程式。
+- **用戶端任意升級永不掉翻譯（免重複修補）**：傳統修補程式直接拆改安裝目錄內的 `app.asar`，每次官方自動更新都會被覆蓋重置回英文（macOS 亦會破壞簽章彈出損毀警告）。本專案完全獨立運作於使用者目錄（`~/.antigravity-langpack`），隨視窗開啟自動掛載詞庫，用戶端升級對其零影響；若上游新版新增少數未收錄按鈕，亦可隨時執行 `node cli.mjs sync-ai` 增量補齊。
+- **零修改事件驅動**：透過 `127.0.0.1` 單一持久化 CDP WebSocket 事件驅動（閒置 CPU 約 `0.0%`），不修改 `app.asar` 與安裝目錄。
 - **DOM 隔離與無損還原**：嚴格略過程式碼編輯器、終端機與對話內容，以 `WeakMap` 實現免重啟即時切換與還原。
 - **預設全關**：`collectUntranslated`、`autoSyncAi`、`syncAiOutputLang` 預設皆為 `false`，不擅自改動 `~/.gemini/config/`；冷啟動除錯埠補參（`autoRelaunchCdp`）僅對剛啟動 `<15s` 且無近期寫入之新處理程序發送溫和關閉請求（絕不使用強制終止）。
 

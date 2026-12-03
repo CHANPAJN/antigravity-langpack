@@ -2,8 +2,12 @@
 
 # antigravity-langpack
 
-Plain-text native UI localization pack for **Google Antigravity (Stable & Insiders)**, **Antigravity IDE**, and the **Google Antigravity VS Code Extension** on macOS, Windows, and Linux.  
-One lightweight daemon syncs matching VS Code host language packs (where available) and live-translates the embedded **Agent side panel, Antigravity Settings, slash-command descriptions, Swarm board, system toasts, context menus & inline actions** that standard language packs miss — zero app.asar modification, intact macOS Apple notarization, and 15 offline locale packs (2,893 entries each).
+<p>
+  <b>✨ Install once — translations never reset when Antigravity updates.</b><br />
+  Survives every <b>Stable</b> &amp; daily <b>Insiders</b> auto-update automatically, with zero re-patching, zero <code>app.asar</code> modification, and intact macOS Apple notarization.
+</p>
+
+Plain-text native UI localization pack (**15 offline locales × 2,893 entries**) for **Google Antigravity**, **Antigravity IDE**, and the **Google Antigravity VS Code Extension** on macOS, Windows, and Linux — syncing host IDE language packs and live-translating the embedded **Agent side panel, Antigravity Settings, Marketplace, slash-command descriptions, Swarm board, system toasts &amp; context menus**.
 
 <sub>Google Antigravity 2.x 日本語化 · 한글화 / 한국어 패치 · Русификатор · 中文汉化 · 繁體中文化 · Giao diện Tiếng Việt · Español · Français · Deutsch · Português · Italiano</sub>
 
@@ -17,6 +21,7 @@ One lightweight daemon syncs matching VS Code host language packs (where availab
 </p>
 
 <p>
+  <a href="#how-it-works--operational-transparency"><img src="./docs/assets/badge-updates.svg" alt="Survives Every App Update Automatically" /></a>
   <img src="./docs/assets/badge-antigravity.svg" alt="Compatible with Antigravity 2.35+, IDE & VS Code" />
   <img src="./docs/assets/badge-vscode.svg" alt="Official VS Code Extension Supported" />
   <a href="#install-history"><img src="https://raw.githubusercontent.com/CHANPAJN/antigravity-langpack/main/docs/assets/badge-clones.svg?v=4019" alt="Unique Git Clones" /></a>
@@ -123,6 +128,7 @@ If you installed via `install.sh` or `install.ps1` (stored in `~/.antigravity-la
 
 ## How It Works & Operational Transparency
 
+- **Survives Every Client Update Automatically (Zero Re-Patching)**: Traditional localization patches rewrite `app.asar` inside the app bundle, getting wiped back to English on every upstream auto-update (and breaking macOS code signatures). `antigravity-langpack` lives entirely outside the client directory (`~/.antigravity-langpack`) and attaches dynamically to new windows as they open — client upgrades never reset your language, and newly added upstream buttons can be incrementally translated via `node cli.mjs sync-ai`.
 - **Unified Desktop, Antigravity IDE & VS Code Extension Coverage**: A single background daemon attaches to `Stable`, `Insiders`, `Antigravity IDE`, and standard `Visual Studio Code` (activated automatically only when `Google.google-antigravity` is installed in `~/.vscode/extensions`) — syncing matching official host language packs while live-translating the embedded Agent side panel, standalone `Antigravity Settings` frame, `Swarm` board, and inline diff/completion buttons.
 - **Event-Driven Local CDP Stream**: Connects over `127.0.0.1` via a single persistent WebSocket (`Page.frameNavigated`, `Target.targetCreated` & `Runtime.bindingCalled`, `~0.0%` idle CPU) plus `fs.watch` on `dict/`. Never touches `/Applications/Antigravity.app`, `Program Files`, or `app.asar`.
 - **DOM Isolation, Zero-Idle Context Menus & `WeakMap` Restoration**: Skips Monaco code editors, file explorer trees, open editor tabs, Git branch status, user-named workspaces/groups, integrated terminals, code blocks, and plugin `README` prose while localizing system notification toasts and on-demand context menus (`0%` idle overhead at rest). Original `TextNode` values are tracked in a `WeakMap` for instant in-memory switching and restoration.

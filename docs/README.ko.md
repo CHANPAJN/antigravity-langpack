@@ -2,8 +2,12 @@
 
 # antigravity-langpack
 
-**Google Antigravity(Stable & Insiders)**, **Antigravity IDE** 및 **공식 VS Code 확장(`Google.google-antigravity`)** 순수 텍스트 네이티브 한글화·다국어 언어팩.  
-단일 경량 데몬으로 IDE 호스트 언어팩 자동 동기화와 기본 언어팩이 지원하지 않는 **우측 Agent 패널 · Antigravity Settings · 슬래시 명령어 설명 · Swarm 보드 · 인라인 버튼** 실시간 번역을 동시에 처리합니다 (app.asar 무개조 · macOS 공식 서명 유지 · 15개 오프라인 사전 각 2,893개 항목).
+<p>
+  <b>✨ 한 번 설치하면 클라이언트가 업데이트되어도 번역이 풀리지 않습니다.</b><br />
+  <b>Stable</b>은 물론 수시로 자동 업데이트되는 <b>Insiders</b>에서도 재패치 없이 한국어 UI가 그대로 유지됩니다 — <code>app.asar</code> 무개조 · macOS 공식 서명 유지.
+</p>
+
+**Google Antigravity**, **Antigravity IDE** 및 **공식 VS Code 확장(`Google.google-antigravity`)** 순수 텍스트 네이티브 한글화·다국어 언어팩(**15개 오프라인 사전 × 각 2,893개 항목**). IDE 호스트 언어팩 자동 동기화와 기본 언어팩이 지원하지 않는 **우측 Agent 패널 · Antigravity Settings · 마켓플레이스 · 슬래시 명령어 설명 · Swarm 보드 · 컨텍스트 메뉴 · 인라인 버튼** 실시간 번역을 동시에 처리합니다.
 
 <p>
   <a href="../README.md">English</a> ·
@@ -15,6 +19,7 @@
 </p>
 
 <p>
+  <a href="#아키텍처-및-프라이버시"><img src="./assets/badge-updates.svg" alt="앱 업데이트 후에도 번역 유지" /></a>
   <img src="./assets/badge-antigravity.svg" alt="Antigravity 2.35+ · IDE · VS Code" />
   <img src="./assets/badge-vscode.svg" alt="VS Code 공식 확장 지원" />
   <a href="#install-history"><img src="https://raw.githubusercontent.com/CHANPAJN/antigravity-langpack/main/docs/assets/badge-clones.svg?v=4019" alt="누적 고유 클론 수" /></a>
@@ -93,6 +98,7 @@ node cli.mjs uninstall       # 제거 및 원본 영어 UI 즉시 복원 (~/.ant
 
 ## 아키텍처 및 프라이버시
 
+- **클라이언트 자동 업데이트에도 풀리지 않는 번역 (재패치 불필요)**: 설치 폴더의 `app.asar`를 직접 수정하는 기존 패치는 클라이언트가 업데이트될 때마다 영어로 초기화되고 macOS 코드 서명 오류를 유발합니다. 본 도구는 사용자 폴더(`~/.antigravity-langpack`)에서 완전히 독립 실행되어 창이 열릴 때 사전을 동적으로 마운트하므로, 앱이 업데이트되어도 한국어 UI가 그대로 유지됩니다(신규 버전에 추가된 문구는 `node cli.mjs sync-ai`로 증분 번역 가능).
 - **무침투 이벤트 구동**: `127.0.0.1` 단일 영구 CDP WebSocket 이벤트 스트림(유휴 CPU 약 `0.0%`)으로 동작하며 설치 파일이나 `app.asar`를 수정하지 않습니다.
 - **DOM 격리 및 `WeakMap` 복원**: 코드 에디터, 터미널, 채팅 본문을 건드리지 않으며 `WeakMap` 매핑으로 창 재시작 없이 즉시 언어를 전환합니다.
 - **기본 비활성화 원칙**: 백그라운드 수집, 자동 AI 번역, AI 언어 규칙 동기화는 모두 기본값 `false`이며 강제 종료(`SIGKILL` / `-Force`)를 절대 사용하지 않습니다.

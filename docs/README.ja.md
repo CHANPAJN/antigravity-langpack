@@ -2,8 +2,12 @@
 
 # antigravity-langpack
 
-**Google Antigravity（Stable & Insiders）**、**Antigravity IDE**、および **公式 VS Code 拡張機能（`Google.google-antigravity`）** 向けプレーンテキスト・ネイティブ日本語化＆多言語パック。  
-単一の軽量デーモンが IDE 外殻の公式言語パック同期と、標準言語パックでは翻訳されない**右側の Agent パネル・Antigravity Settings・スラッシュコマンド説明・Swarm ボード・インライン操作ボタン**のリアルタイム翻訳を一括処理。app.asar 非改変・macOS 公式署名を維持し、全15ロケール（各 2,893 語・Marketplace 完全収録）を即時切り替え。
+<p>
+  <b>✨ 一度インストールすれば、アプリ更新後も翻訳は消えません。</b><br />
+  <b>Stable</b> はもちろん頻繁に自動アップデートされる <b>Insiders</b> でも再パッチ不要で日本語 UI を自動維持 — <code>app.asar</code> 非改変・macOS 公式署名そのまま。
+</p>
+
+**Google Antigravity**、**Antigravity IDE**、および **公式 VS Code 拡張機能（`Google.google-antigravity`）** 向けプレーンテキスト・ネイティブ日本語化＆多言語パック（**全15ロケール × 各 2,893 語収録**）。IDE 外殻の公式言語パック同期と、標準言語パックでは翻訳されない**右側の Agent パネル・Antigravity Settings・Marketplace・スラッシュコマンド説明・Swarm ボード・コンテキストメニュー・インライン操作ボタン**のリアルタイム翻訳を一括処理します。
 
 <p>
   <a href="../README.md">English</a> ·
@@ -15,6 +19,7 @@
 </p>
 
 <p>
+  <a href="#アーキテクチャと透明性"><img src="./assets/badge-updates.svg" alt="アプリ更新後も翻訳を維持" /></a>
   <img src="./assets/badge-antigravity.svg" alt="Antigravity 2.35+ · IDE · VS Code" />
   <img src="./assets/badge-vscode.svg" alt="VS Code 公式拡張機能対応" />
   <a href="#install-history"><img src="https://raw.githubusercontent.com/CHANPAJN/antigravity-langpack/main/docs/assets/badge-clones.svg?v=4019" alt="累計ユニーク Clone 数" /></a>
@@ -93,6 +98,7 @@ node cli.mjs uninstall       # アンインストールと英語 UI への即時
 
 ## アーキテクチャと透明性
 
+- **アプリ自動アップデートでも翻訳が消えない（再パッチ不要）**：`app.asar` を直接書き換える従来のパッチは本体の自動更新ごとに英語へリセットされ、macOS では署名破損エラーの原因にもなります。本ツールはユーザー領域（`~/.antigravity-langpack`）で完全に独立動作し、新しいウィンドウの起動に合わせて辞書を自動適用するため、本体が何度アップデートされてもそのまま日本語環境が続きます（新バージョンで追加された未収録ボタンも `node cli.mjs sync-ai` で差分翻訳可能）。
 - **非改変イベント駆動**：`127.0.0.1` の永続 CDP WebSocket（`Page.frameNavigated` / `Runtime.bindingCalled`、待機時 CPU 約 `0.0%`）のみで動作し、本体ファイルを一切書き換えません。
 - **DOM 分離と `WeakMap` 復元**：Monaco エディタ・ターミナル・コードブロック・チャット本文には干渉せず、`WeakMap` により再起動なしで即時復元します。
 - **オプトイン設計**：未翻訳語収集・自動 AI 翻訳・AI 言語ルール同期はすべてデフォルト `false` です。起動時ポート付与（`autoRelaunchCdp`）は起動直後 15 秒未満の新規プロセスにのみ通常の終了要求（強制終了なし）を行います。
