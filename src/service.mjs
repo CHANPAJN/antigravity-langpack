@@ -245,7 +245,7 @@ const AI_OUTPUT_RULE_COPY = Object.freeze({
   ja: '内部の思考プロセス（Thinking）、計画、ツールのステップ要約（`toolSummary`）、およびユーザーへの回答はすべて自然な日本語で行ってください。コード識別子、API 名、CLI 引数、ファイルパス、元のエラーメッセージは英語のまま維持してください。',
   ko: '내부 사고 과정(Thinking), 작업 계획, 도구 단계 요약(`toolSummary`) 및 사용자 응답은 모두 자연스러운 한국어로 작성하세요. 코드 식별자, API 이름, CLI 인자, 파일 경로 및 원본 오류 메시지는 영어 원문을 유지하세요.',
   ru: 'Выполняйте внутренние рассуждения (Thinking), планирование, краткие описания шагов (`toolSummary`) и ответы пользователю полностью на естественном русском языке. Идентификаторы кода, имена API, аргументы CLI, пути к файлам и тексты ошибок оставляйте в оригинале.',
-  vi: 'Vui lòng sử dụng Tiếng Việt tự nhiên cho toàn bộ quá trình suy luận nội bộ (Thinking), lập kế hoạch, tóm tắt bước công cụ (`toolSummary`) và câu trả lời; giữ nguyên tiếng Anh cho tên biến, API, tham số CLI, đường dẫn tệp và thông báo lỗi gốc.',
+  vi: 'Luôn sử dụng Tiếng Việt tự nhiên cho toàn bộ quá trình suy luận nội bộ (Thinking), lập kế hoạch, tóm tắt bước công cụ (`toolSummary`) và câu trả lời cho người dùng (không chuyển sang tiếng Trung hay ngôn ngữ khác khi suy luận); giữ nguyên tiếng Anh cho tên biến, API, tham số CLI, đường dẫn tệp và thông báo lỗi gốc.',
   hi: 'कृपया आंतरिक सोच (Thinking), योजना, टूल चरण सारांश (`toolSummary`) और उपयोगकर्ता उत्तरों के लिए स्वाभाविक हिन्दी का उपयोग करें; कोड पहचानकर्ता, API नाम, CLI तर्क, फ़ाइल पथ और मूल त्रुटि संदेश अंग्रेज़ी में ही रखें।',
   id: 'Gunakan Bahasa Indonesia yang alami untuk seluruh proses berpikir internal (Thinking), perencanaan, ringkasan langkah alat (`toolSummary`), dan balasan pengguna; biarkan pengidentifikasi kode, nama API, argumen CLI, jalur file, dan pesan error asli tetap dalam bahasa Inggris.',
   th: 'โปรดใช้ภาษาไทยที่เป็นธรรมชาติสำหรับกระบวนการคิดภายใน (Thinking) การวางแผน สรุปขั้นตอนเครื่องมือ (`toolSummary`) และการตอบกลับผู้ใช้ โดยคงตัวระบุโค้ด ชื่อ API อาร์กิวเมนต์ CLI เส้นทางไฟล์ และข้อความแสดงข้อผิดพลาดต้นฉบับไว้เป็นภาษาอังกฤษ',
@@ -270,6 +270,9 @@ export function syncAgentLanguageRule(localeCode = 'zh-CN', enabled = false, { c
   }
 
   const content = [
+    '---',
+    'trigger: always_on',
+    '---',
     '<!-- antigravity-langpack:syncAiOutputLang -->',
     `# AI Thinking & Output Language (${norm})`,
     '',

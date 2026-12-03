@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { LOCALE_MENU_OPTIONS, SUPPORTED_LOCALES } from '../src/locales.mjs';
+import { LOCALE_MENU_OPTIONS, SUPPORTED_LOCALES, getLocaleSpec } from '../src/locales.mjs';
 import {
   DEFAULT_CONFIG,
   FILES,
@@ -1222,4 +1222,43 @@ test('Clone traffic history merger preserves cumulative records across rolling w
   const svg = renderCloneHistorySvg(firstWindow);
   assert.match(svg, /^<svg\b/);
   assert.match(svg, /2,363 unique/);
+});
+
+test('Vietnamese locale has zero Chinese fallback patterns and always_on AI rule frontmatter', () => {
+  const zhSpec = getLocaleSpec('zh-CN');
+  const viSpec = getLocaleSpec('vi');
+  const cjkRe = /[\u4e00-\u9fff]/;
+
+  for (const section of ['contextOverrides', 'patterns']) {
+    const zhObj = zhSpec[section] || {};
+    const viObj = viSpec[section] || {};
+    for (const key of Object.keys(zhObj)) {
+      const val = viObj[key];
+      assert.notEqual(val, undefined, `vi.${section}.${key} must be defined`);
+      if (typeof val === 'string') {
+        assert.equal(cjkRe.test(val), false, `vi.${section}.${key} must not contain CJK: ${val}`);
+      } else if (Array.isArray(val)) {
+        for (const item of val) {
+          assert.equal(cjkRe.test(item), false, `vi.${section}.${key} array item must not contain CJK: ${item}`);
+        }
+      } else if (typeof val === 'object' && val !== null) {
+        for (const subKey of Object.keys(zhObj[key] || {})) {
+          assert.notEqual(val[subKey], undefined, `vi.${section}.${key}.${subKey} must be defined`);
+          assert.equal(cjkRe.test(String(val[subKey])), false, `vi.${section}.${key}.${subKey} must not contain CJK`);
+        }
+      }
+    }
+  }
+
+  assert.equal(viSpec.patterns.showBreakdowns.replace('{0}', '44'), 'Mở rộng 44 mục chi tiết');
+
+  const tmpHome = fs.mkdtempSync(path.join(os.tmpdir(), 'agi18n-virule-'));
+  try {
+    const viRulePath = syncAgentLanguageRule('vi', true, { customHome: tmpHome });
+    const ruleText = fs.readFileSync(viRulePath, 'utf8');
+    assert.match(ruleText, /^---\r?\ntrigger: always_on\r?\n---/);
+    assert.ok(ruleText.includes('Tiếng Việt'));
+  } finally {
+    fs.rmSync(tmpHome, { recursive: true, force: true });
+  }
 });
