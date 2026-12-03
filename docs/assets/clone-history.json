@@ -1,9 +1,9 @@
 {
   "repo": "CHANPAJN/antigravity-langpack",
-  "updatedAt": "2026-12-01",
-  "dedupRatio": 0.9145,
-  "totalUniqueClones": 3264,
-  "totalClones": 4434,
+  "updatedAt": "2026-12-03",
+  "dedupRatio": 0.8993,
+  "totalUniqueClones": 4019,
+  "totalClones": 5494,
   "days": [
     {
       "date": "2026-11-22",
@@ -24,49 +24,63 @@
       "clones": 143,
       "uniques": 98,
       "cumClones": 259,
-      "cumUniques": 127
+      "cumUniques": 125
     },
     {
       "date": "2026-11-25",
       "clones": 675,
       "uniques": 533,
       "cumClones": 934,
-      "cumUniques": 615
+      "cumUniques": 604
     },
     {
       "date": "2026-11-26",
       "clones": 975,
       "uniques": 746,
       "cumClones": 1909,
-      "cumUniques": 1297
+      "cumUniques": 1275
     },
     {
       "date": "2026-11-27",
       "clones": 839,
       "uniques": 690,
       "cumClones": 2748,
-      "cumUniques": 1928
+      "cumUniques": 1896
     },
     {
       "date": "2026-11-28",
       "clones": 558,
       "uniques": 460,
       "cumClones": 3306,
-      "cumUniques": 2349
+      "cumUniques": 2309
     },
     {
       "date": "2026-11-29",
       "clones": 507,
       "uniques": 455,
       "cumClones": 3813,
-      "cumUniques": 2765
+      "cumUniques": 2719
     },
     {
       "date": "2026-11-30",
       "clones": 621,
       "uniques": 546,
       "cumClones": 4434,
-      "cumUniques": 3264
+      "cumUniques": 3210
+    },
+    {
+      "date": "2026-12-01",
+      "clones": 550,
+      "uniques": 464,
+      "cumClones": 4984,
+      "cumUniques": 3627
+    },
+    {
+      "date": "2026-12-02",
+      "clones": 510,
+      "uniques": 436,
+      "cumClones": 5494,
+      "cumUniques": 4019
     }
   ]
 }
