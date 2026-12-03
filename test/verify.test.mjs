@@ -1262,3 +1262,37 @@ test('Vietnamese locale has zero Chinese fallback patterns and always_on AI rule
     fs.rmSync(tmpHome, { recursive: true, force: true });
   }
 });
+
+test('All 15 locales define full dynamic patterns, matching placeholders, and zero cross-locale CJK fallback', () => {
+  const zhSpec = getLocaleSpec('zh-CN');
+  const phRe = /\{[a-zA-Z0-9_]+\}/g;
+  const cjkRe = /[\u4e00-\u9fff]/;
+
+  for (const code of Object.keys(SUPPORTED_LOCALES)) {
+    const spec = getLocaleSpec(code);
+
+    for (const key of Object.keys(zhSpec.contextOverrides)) {
+      assert.notEqual(spec.contextOverrides[key], undefined, `${code}.contextOverrides.${key} must be defined`);
+    }
+
+    for (const [key, zhVal] of Object.entries(zhSpec.patterns)) {
+      const val = spec.patterns[key];
+      assert.notEqual(val, undefined, `${code}.patterns.${key} must be defined`);
+      if (typeof zhVal === 'string') {
+        assert.equal(typeof val, 'string', `${code}.patterns.${key} must be a string`);
+        const zhPh = (zhVal.match(phRe) || []).sort().join(',');
+        const locPh = (val.match(phRe) || []).sort().join(',');
+        assert.equal(locPh, zhPh, `${code}.patterns.${key} placeholders must match zh-CN`);
+      } else if (typeof zhVal === 'object' && zhVal !== null && !Array.isArray(zhVal)) {
+        for (const subKey of Object.keys(zhVal)) {
+          assert.notEqual(val?.[subKey], undefined, `${code}.patterns.${key}.${subKey} must be defined`);
+        }
+      }
+    }
+
+    if (!code.startsWith('zh-') && code !== 'ja') {
+      const serialized = JSON.stringify({ ctx: spec.contextOverrides, pat: spec.patterns });
+      assert.equal(cjkRe.test(serialized), false, `${code} dynamic patterns/overrides must not leak CJK characters`);
+    }
+  }
+});
