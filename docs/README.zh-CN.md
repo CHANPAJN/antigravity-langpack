@@ -7,7 +7,7 @@
   无论是正式版升级还是高频日更的 <b>Insiders</b> 自动更新，界面汉化始终自动生效——无需每次更新后重打补丁，不改 <code>app.asar</code>，完整保留 macOS 官方公证签名。
 </p>
 
-覆盖 **Google Antigravity（Stable &amp; Insiders）**、**Antigravity IDE** 与 **VS Code 官方插件版（`Google.google-antigravity`）** 的纯文本原生多语言包（**内置 15 套离线词库 × 2,893 条**），自动同步 IDE 外壳语言包，并将官方语言包覆盖不到的**右侧 Agent 面板、Antigravity Settings 专属设置页、插件市场、斜杠命令与内置技能说明、Swarm 协作看板、系统通知卡片、上下文菜单与行内按钮**实时本地化。
+覆盖 **Google Antigravity（Stable &amp; Insiders）**、**Antigravity IDE** 与 **VS Code 官方插件版（`Google.google-antigravity`）** 的纯文本原生多语言包（**内置 15 套离线词库 × 2,931 条**），自动同步 IDE 外壳语言包，并将官方语言包覆盖不到的**右侧 Agent 面板、Antigravity Settings 专属设置页、插件市场、斜杠命令与内置技能说明、Swarm 协作看板、系统通知卡片、上下文菜单与行内按钮**实时本地化。
 
 <p>
   <a href="../README.md">English</a> ·
@@ -219,7 +219,7 @@ rules:
 
 </details>
 
-## 预置词库（15 套 × 2,893 条，覆盖设置全子项、斜杠命令与内置技能说明、插件市场与 Swarm 看板）
+## 预置词库（15 套 × 2,931 条，覆盖设置全子项、斜杠命令与内置技能说明、插件市场与 Swarm 看板）
 
 `zh-CN` 简体中文 · `zh-SG` 简体中文（英文术语） · `zh-TW` 繁體中文 · `ja` 日本語 · `ko` 한국어 · `ru` Русский · `vi` Tiếng Việt · `hi` हिन्दी · `id` Bahasa Indonesia · `th` ภาษาไทย · `es` Español · `fr` Français · `de` Deutsch · `pt` Português · `it` Italiano
 

@@ -360,6 +360,21 @@
       return fillTpl(pat.stepsShowPlan, { 0: m[1], 1: m[2] });
     }
     if (pat.stepsProgress && (m = trimmed.match(/^(\d+)\/(\d+)\s+steps?$/i))) return fillTpl(pat.stepsProgress, { 0: m[1], 1: m[2] });
+    if (pat.planStepsDone && (m = trimmed.match(/^Plan,\s*(\d+)\s+of\s+(\d+)\s+steps?\s+done$/i))) {
+      return fillTpl(pat.planStepsDone, { 0: m[1], 1: m[2] });
+    }
+    if (pat.pctUsed && (m = trimmed.match(/^(\d+(?:\.\d+)?)%\s+used$/i))) {
+      return fillTpl(pat.pctUsed, { 0: m[1] });
+    }
+    if (pat.tokensOfTotal && (m = trimmed.match(/^([\d.,]+\s*[KMB]?)\s+of\s+([\d.,]+\s*[KMB]?)\s+tokens?$/i))) {
+      return fillTpl(pat.tokensOfTotal, { 0: m[1].trim(), 1: m[2].trim() });
+    }
+    if (pat.contextWindowPctFull && (m = trimmed.match(/^Context window\s+(\d+(?:\.\d+)?)%\s+full$/i))) {
+      return fillTpl(pat.contextWindowPctFull, { 0: m[1] });
+    }
+    if (pat.pctContextWindowUsed && (m = trimmed.match(/^(\d+(?:\.\d+)?)%\s+of the context window used$/i))) {
+      return fillTpl(pat.pctContextWindowUsed, { 0: m[1] });
+    }
     if (pat.tokenCategoryCount && (m = trimmed.match(/^(Rules|Skills|Mcp Tools|MCP Tools|System|Conversation|Context|Tools|Memory|Files):\s*([\d,]+)\s*tokens?$/i))) {
       const catKey = m[1].trim();
       const catMap = pat.tokenCategories || {};
@@ -453,6 +468,15 @@
     }
     if (pat.closeTarget && (m = trimmed.match(/^Close\s+([^\r\n]{1,100})$/))) {
       return fillTpl(pat.closeTarget, { 0: lookupTerm(m[1]) });
+    }
+    if (pat.toggleTarget && (m = trimmed.match(/^Toggle\s+([^\r\n]{1,100})$/))) {
+      return fillTpl(pat.toggleTarget, { 0: lookupTerm(m[1]) });
+    }
+    if (pat.breadcrumbProject && (m = trimmed.match(/^Project:\s+([^\r\n]{1,120})$/))) {
+      return fillTpl(pat.breadcrumbProject, { 0: m[1].trim() });
+    }
+    if (pat.breadcrumbConversation && (m = trimmed.match(/^Conversation:\s+([^\r\n]{1,120})$/))) {
+      return fillTpl(pat.breadcrumbConversation, { 0: m[1].trim() });
     }
     if (pat.sendFeedbackAs && (m = trimmed.match(/^Send feedback as\s+(\S+@\S+)$/i))) {
       return fillTpl(pat.sendFeedbackAs, { 0: m[1].trim() });
@@ -619,6 +643,14 @@
     }
     if (trimmed === 'System' && ctxCfg.themeSystem && el.closest('.agy-card, [role="radiogroup"], [role="listbox"]')) {
       return ctxCfg.themeSystem;
+    }
+    if (trimmed === 'Free' && ctxCfg.contextFree && el.closest('[data-testid="context-usage-panel"]')) {
+      return ctxCfg.contextFree;
+    }
+    if (trimmed === 'Add' && ctxCfg.aiStudioLeadAdd !== undefined && el.childElementCount > 0) {
+      if (/Google AI Studio/i.test(el.textContent || '')) {
+        return ctxCfg.aiStudioLeadAdd;
+      }
     }
     return dictVal;
   }
@@ -1123,7 +1155,11 @@
       }
       if (typeof hit === 'string') {
         untrackedSet.delete(trimmed);
-        if (RE_LOCALIZED_SCRIPT.test(hit) && RE_PURE_ASCII_WORDS.test(raw)) return hit;
+        if (hit === '') return '';
+        if (/^[,，。、;:]/.test(hit)) return raw.trimStart().replace(trimmed, () => hit);
+        if (contextEl && contextEl.childElementCount > 0 && /^(?:zh|ja|ko)/.test(locale)) return hit;
+        const keepInlineSpace = Boolean(contextEl && contextEl.childElementCount > 0 && !/^(?:zh|ja|ko)/.test(locale));
+        if (!keepInlineSpace && RE_LOCALIZED_SCRIPT.test(hit) && RE_PURE_ASCII_WORDS.test(raw)) return hit;
         return raw.replace(trimmed, () => hit);
       }
 
@@ -1187,10 +1223,67 @@
       }
     }
 
+    function isMultiTextLeaf(el) {
+      if (!el || el.nodeType !== 1 || el.childElementCount !== 0) return false;
+      const nodes = el.childNodes;
+      if (!nodes || nodes.length < 2 || nodes.length > 6) return false;
+      for (let i = 0; i < nodes.length; i++) {
+        if (nodes[i].nodeType !== 3) return false;
+      }
+      return true;
+    }
+
+    function processMultiTextLeaf(el) {
+      const nodes = el.childNodes;
+      const len = nodes.length;
+      let allCurrent = true;
+      for (let i = 0; i < len; i++) {
+        const rec = textOrigMap.get(nodes[i]);
+        if (!rec || !rec.coalesced || rec.buildId !== buildId || rec.translated !== nodes[i].nodeValue) {
+          allCurrent = false;
+          break;
+        }
+      }
+      if (allCurrent) return true;
+
+      const parts = new Array(len);
+      for (let i = 0; i < len; i++) {
+        const tn = nodes[i];
+        const rec = textOrigMap.get(tn);
+        parts[i] = rec && rec.translated === tn.nodeValue ? rec.original : tn.nodeValue || '';
+      }
+
+      const combinedRaw = parts.join('');
+      const combinedNext = translateRawString(combinedRaw, el);
+      if (typeof combinedNext === 'string') {
+        for (let i = 0; i < len; i++) {
+          const tn = nodes[i];
+          const targetVal = i === 0 ? combinedNext : '';
+          textOrigMap.set(tn, { original: parts[i], translated: targetVal, buildId, coalesced: true });
+          if (tn.nodeValue !== targetVal) tn.nodeValue = targetVal;
+        }
+        return true;
+      }
+
+      for (let i = 0; i < len; i++) {
+        const tn = nodes[i];
+        const rec = textOrigMap.get(tn);
+        if (rec && rec.coalesced) {
+          if (rec.translated === tn.nodeValue) tn.nodeValue = parts[i];
+          textOrigMap.delete(tn);
+        }
+      }
+      return false;
+    }
+
     function walkAndLocalize(root) {
       if (!root || !enabled) return;
       if (root.nodeType === 3) {
-        if (root.parentElement && !isSkippedElement(root.parentElement)) processTextNode(root);
+        const parent = root.parentElement;
+        if (parent && !isSkippedElement(parent)) {
+          if (isMultiTextLeaf(parent) && processMultiTextLeaf(parent)) return;
+          processTextNode(root);
+        }
         return;
       }
       if (root.nodeType !== 1) return;
@@ -1200,6 +1293,8 @@
       }
 
       processElementAttributes(root);
+      if (isMultiTextLeaf(root) && processMultiTextLeaf(root)) return;
+
       const docRef = root.ownerDocument || document;
       const walker = docRef.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, {
         acceptNode(node) {
@@ -1209,6 +1304,7 @@
               return NodeFilter.FILTER_REJECT;
             }
             processElementAttributes(node);
+            if (isMultiTextLeaf(node) && processMultiTextLeaf(node)) return NodeFilter.FILTER_REJECT;
             return NodeFilter.FILTER_SKIP;
           }
           return NodeFilter.FILTER_ACCEPT;

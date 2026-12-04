@@ -7,7 +7,7 @@
   無論是正式版升級或頻繁自動更新的 <b>Insiders</b>，中文化介面皆自動持續生效——無須每次更新後重新修補，免改 <code>app.asar</code>，完整保留 macOS 官方公證簽章。
 </p>
 
-涵蓋 **Google Antigravity（Stable &amp; Insiders）**、**Antigravity IDE** 與 **VS Code 官方擴充套件版（`Google.google-antigravity`）** 的純文字原生多語系介面包（**內建 15 套離線詞庫 × 2,893 條**），自動同步 IDE 外殼語言包，並將官方語言包未涵蓋的**右側 Agent 面板、Antigravity Settings 專屬設定頁、外掛市集、斜線指令說明、Swarm 協作看板與行內按鈕**即時在地化。
+涵蓋 **Google Antigravity（Stable &amp; Insiders）**、**Antigravity IDE** 與 **VS Code 官方擴充套件版（`Google.google-antigravity`）** 的純文字原生多語系介面包（**內建 15 套離線詞庫 × 2,931 條**），自動同步 IDE 外殼語言包，並將官方語言包未涵蓋的**右側 Agent 面板、Antigravity Settings 專屬設定頁、外掛市集、斜線指令說明、Swarm 協作看板與行內按鈕**即時在地化。
 
 <p>
   <a href="../README.md">English</a> ·

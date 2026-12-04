@@ -7,7 +7,7 @@
   <b>Stable</b> はもちろん頻繁に自動アップデートされる <b>Insiders</b> でも再パッチ不要で日本語 UI を自動維持 — <code>app.asar</code> 非改変・macOS 公式署名そのまま。
 </p>
 
-**Google Antigravity**、**Antigravity IDE**、および **公式 VS Code 拡張機能（`Google.google-antigravity`）** 向けプレーンテキスト・ネイティブ日本語化＆多言語パック（**全15ロケール × 各 2,893 語収録**）。IDE 外殻の公式言語パック同期と、標準言語パックでは翻訳されない**右側の Agent パネル・Antigravity Settings・Marketplace・スラッシュコマンド説明・Swarm ボード・コンテキストメニュー・インライン操作ボタン**のリアルタイム翻訳を一括処理します。
+**Google Antigravity**、**Antigravity IDE**、および **公式 VS Code 拡張機能（`Google.google-antigravity`）** 向けプレーンテキスト・ネイティブ日本語化＆多言語パック（**全15ロケール × 各 2,931 語収録**）。IDE 外殻の公式言語パック同期と、標準言語パックでは翻訳されない**右側の Agent パネル・Antigravity Settings・Marketplace・スラッシュコマンド説明・Swarm ボード・コンテキストメニュー・インライン操作ボタン**のリアルタイム翻訳を一括処理します。
 
 <p>
   <a href="../README.md">English</a> ·

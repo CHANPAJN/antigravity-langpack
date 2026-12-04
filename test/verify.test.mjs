@@ -1296,3 +1296,211 @@ test('All 15 locales define full dynamic patterns, matching placeholders, and ze
     }
   }
 });
+
+test('Multi-TextNode leaf coalescing, Context Window Free disambiguation & AI Studio inline link phrase work across SVO/SOV', () => {
+  const vm = { runInNewContext: (code, ctx) => new Function('with(this) { ' + code + ' }').call(ctx) };
+  const injectorSrc = fs.readFileSync(path.join(PROJECT_ROOT, 'src', 'injector.js'), 'utf8');
+  let observerCb = null;
+
+  class MockObserver {
+    constructor(cb) {
+      observerCb = cb;
+    }
+    observe() {}
+    disconnect() {}
+  }
+
+  const mkEl = (tag, attrs = {}, parent = null) => {
+    const attrMap = new Map(Object.entries(attrs));
+    const el = {
+      nodeType: 1,
+      tagName: tag.toUpperCase(),
+      isConnected: true,
+      parentElement: parent,
+      childNodes: [],
+      children: [],
+      get childElementCount() {
+        return this.children.length;
+      },
+      get textContent() {
+        return this.childNodes.map((c) => (c.nodeType === 3 ? c.nodeValue : c.textContent)).join('');
+      },
+      getAttribute: (k) => (attrMap.has(k) ? attrMap.get(k) : null),
+      setAttribute: (k, v) => attrMap.set(k, String(v)),
+      removeAttribute: (k) => attrMap.delete(k),
+      querySelectorAll: () => [],
+      closest(sel) {
+        if (sel === '[data-testid="context-usage-panel"]') {
+          let cur = this;
+          while (cur) {
+            if (cur.getAttribute && cur.getAttribute('data-testid') === 'context-usage-panel') return cur;
+            cur = cur.parentElement;
+          }
+        }
+        return null;
+      }
+    };
+    if (parent) {
+      parent.childNodes.push(el);
+      parent.children.push(el);
+    }
+    return el;
+  };
+
+  const mkText = (val, parent) => {
+    const tn = { nodeType: 3, nodeValue: val, isConnected: true, parentElement: parent };
+    parent.childNodes.push(tn);
+    return tn;
+  };
+
+  const fakeBody = mkEl('body');
+  const ctxPanel = mkEl('div', { 'data-testid': 'context-usage-panel' }, fakeBody);
+  const pctSpan = mkEl('span', {}, ctxPanel);
+  const pctNum = mkText('9', pctSpan);
+  const pctLabel = mkText('% used', pctSpan);
+
+  const tokSpan = mkEl('span', {}, ctxPanel);
+  mkText('44.6K', tokSpan);
+  mkText(' of', tokSpan);
+  mkText(' ', tokSpan);
+  mkText('512K', tokSpan);
+  mkText(' tokens', tokSpan);
+
+  const freeDt = mkEl('dt', {}, ctxPanel);
+  const freeText = mkText('Free', freeDt);
+
+  const apiP = mkEl('p', {}, fakeBody);
+  const addLead = mkText('Add ', apiP);
+  const linkSpan = mkEl('span', {}, apiP);
+  const linkText = mkText('your Google AI Studio key', linkSpan);
+  const tailText = mkText(' to use Gemini models at API pricing for chats on this computer.', apiP);
+
+  const walkNodes = (root, out = []) => {
+    for (const c of root.childNodes || []) {
+      out.push(c);
+      if (c.nodeType === 1) walkNodes(c, out);
+    }
+    return out;
+  };
+
+  const sandbox = {
+    window: null,
+    document: {
+      hidden: false,
+      title: 'Antigravity Insiders',
+      body: fakeBody,
+      head: fakeBody,
+      getElementById: () => null,
+      querySelectorAll: () => [],
+      createTreeWalker: (root, what, filter) => {
+        const list = walkNodes(root);
+        let idx = 0;
+        const skipSubtrees = new Set();
+        const hasRejectedAncestor = (n) => {
+          let p = n.parentElement;
+          while (p && p !== root) {
+            if (skipSubtrees.has(p)) return true;
+            p = p.parentElement;
+          }
+          return false;
+        };
+        return {
+          currentNode: null,
+          nextNode() {
+            while (idx < list.length) {
+              const cand = list[idx++];
+              if (hasRejectedAncestor(cand)) continue;
+              if (cand.nodeType === 1 && !(what & 1)) continue;
+              if (cand.nodeType === 3 && !(what & 4)) continue;
+              const verdict = filter?.acceptNode ? filter.acceptNode(cand) : 1;
+              if (verdict === 2 && cand.nodeType === 1) {
+                skipSubtrees.add(cand);
+                continue;
+              }
+              if (verdict === 1) {
+                this.currentNode = cand;
+                return cand;
+              }
+            }
+            return null;
+          }
+        };
+      },
+      addEventListener() {},
+      removeEventListener() {}
+    },
+    NodeFilter: { SHOW_TEXT: 4, SHOW_ELEMENT: 1, FILTER_ACCEPT: 1, FILTER_REJECT: 2, FILTER_SKIP: 3 },
+    MutationObserver: MockObserver,
+    WeakMap,
+    Set,
+    Map,
+    requestAnimationFrame: (fn) => {
+      fn();
+      return 0;
+    },
+    cancelAnimationFrame: () => {},
+    setTimeout: () => 1,
+    clearTimeout: () => {}
+  };
+  sandbox.window = sandbox;
+  sandbox.window.top = sandbox.window;
+  sandbox.window.location = { protocol: 'https:', href: 'https://127.0.0.1:65119/' };
+
+  vm.runInNewContext(injectorSrc, sandbox);
+
+  const zhSpec = getLocaleSpec('zh-CN');
+  const zhDict = loadMergedDictionary('zh-CN').merged;
+  sandbox.window.__AGI18N_BOOT__({
+    buildId: 'agi18n-zh-coalesce',
+    locale: 'zh-CN',
+    enabled: true,
+    localeOptions: LOCALE_MENU_OPTIONS,
+    contextOverrides: zhSpec.contextOverrides,
+    patterns: zhSpec.patterns,
+    dict: zhDict
+  });
+
+  assert.equal(pctSpan.textContent, '已用 9%');
+  assert.equal(tokSpan.textContent, '44.6K / 512K Token');
+  assert.equal(freeText.nodeValue, '剩余可用');
+  assert.equal(apiP.textContent, '添加你的 Google AI Studio 密钥，即可在当前电脑对话中按 API 计费使用 Gemini 模型。');
+
+  // React updates percentage number node from 9 -> 55
+  pctNum.nodeValue = '55';
+  observerCb([{ type: 'characterData', target: pctNum }]);
+  assert.equal(pctSpan.textContent, '已用 55%');
+
+  // Switch live to Japanese (SOV word order for inline link sentence)
+  const jaSpec = getLocaleSpec('ja');
+  const jaDict = loadMergedDictionary('ja').merged;
+  sandbox.window.__AGI18N_BOOT__({
+    buildId: 'agi18n-ja-coalesce',
+    locale: 'ja',
+    enabled: true,
+    localeOptions: LOCALE_MENU_OPTIONS,
+    contextOverrides: jaSpec.contextOverrides,
+    patterns: jaSpec.patterns,
+    dict: jaDict
+  });
+  assert.equal(pctSpan.textContent, '55% 使用中');
+  assert.equal(freeText.nodeValue, '空き容量');
+  assert.equal(addLead.nodeValue, '');
+  assert.equal(linkText.nodeValue, 'Google AI Studio キー');
+  assert.equal(apiP.textContent, 'Google AI Studio キーを追加すると、このコンピュータのチャットで API 料金にて Gemini モデルを利用できます。');
+
+  // Restore to English cleanly restores split TextNodes
+  sandbox.window.__AGI18N_BOOT__({
+    buildId: 'agi18n-en-restore',
+    locale: 'en',
+    enabled: false,
+    localeOptions: LOCALE_MENU_OPTIONS,
+    contextOverrides: {},
+    patterns: {},
+    dict: {}
+  });
+  assert.equal(pctNum.nodeValue, '55');
+  assert.equal(pctLabel.nodeValue, '% used');
+  assert.equal(tokSpan.textContent, '44.6K of 512K tokens');
+  assert.equal(freeText.nodeValue, 'Free');
+  assert.equal(tailText.nodeValue, ' to use Gemini models at API pricing for chats on this computer.');
+});

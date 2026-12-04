@@ -41,7 +41,15 @@ const EXTENDED_PATTERNS_BY_LOCALE = {
     turnsSuffix: '{0}，共 {1} 轮',
     threadsOpen: '{0} 个讨论串进行中',
     postsCount: '{0} 条动态',
-    overDuration: '超过 {0}'
+    overDuration: '超过 {0}',
+    pctUsed: '已用 {0}%',
+    tokensOfTotal: '{0} / {1} Token',
+    contextWindowPctFull: '上下文窗口已用 {0}%',
+    pctContextWindowUsed: '已使用 {0}% 的上下文窗口',
+    planStepsDone: '计划：已完成 {0}/{1} 步',
+    toggleTarget: '切换 {0}',
+    breadcrumbProject: '项目：{0}',
+    breadcrumbConversation: '对话：{0}'
   },
   'zh-TW': {
     justNow: '剛剛',
@@ -80,7 +88,15 @@ const EXTENDED_PATTERNS_BY_LOCALE = {
     turnsSuffix: '{0}，共 {1} 輪',
     threadsOpen: '{0} 個討論串進行中',
     postsCount: '{0} 則動態',
-    overDuration: '超過 {0}'
+    overDuration: '超過 {0}',
+    pctUsed: '已使用 {0}%',
+    tokensOfTotal: '{0} / {1} Token',
+    contextWindowPctFull: '上下文視窗已使用 {0}%',
+    pctContextWindowUsed: '已使用 {0}% 的上下文視窗',
+    planStepsDone: '計畫：已完成 {0}/{1} 步',
+    toggleTarget: '切換 {0}',
+    breadcrumbProject: '專案：{0}',
+    breadcrumbConversation: '對話：{0}'
   },
   'zh-SG': {
     justNow: '刚刚',
@@ -104,7 +120,15 @@ const EXTENDED_PATTERNS_BY_LOCALE = {
     turnsSuffix: '{0}，共 {1} 轮',
     threadsOpen: '{0} 个 Thread 进行中',
     postsCount: '{0} 条动态',
-    overDuration: '超过 {0}'
+    overDuration: '超过 {0}',
+    pctUsed: '已用 {0}%',
+    tokensOfTotal: '{0} / {1} Token',
+    contextWindowPctFull: 'Context Window 已用 {0}%',
+    pctContextWindowUsed: '已使用 {0}% Context Window',
+    planStepsDone: '计划：已完成 {0}/{1} 步',
+    toggleTarget: '切换 {0}',
+    breadcrumbProject: '项目：{0}',
+    breadcrumbConversation: '对话：{0}'
   },
   ja: {
     justNow: 'たった今',
@@ -143,7 +167,15 @@ const EXTENDED_PATTERNS_BY_LOCALE = {
     turnsSuffix: '{0}、{1} ターン',
     threadsOpen: '{0} 件のスレッドが進行中',
     postsCount: '{0} 件の投稿',
-    overDuration: '{0} 以上'
+    overDuration: '{0} 以上',
+    pctUsed: '{0}% 使用中',
+    tokensOfTotal: '{0} / {1} トークン',
+    contextWindowPctFull: 'コンテキストウィンドウ {0}% 使用中',
+    pctContextWindowUsed: 'コンテキストウィンドウの {0}% を使用中',
+    planStepsDone: 'プラン: {0}/{1} ステップ完了',
+    toggleTarget: '{0} を切り替え',
+    breadcrumbProject: 'プロジェクト: {0}',
+    breadcrumbConversation: '会話: {0}'
   },
   ko: {
     justNow: '방금',
@@ -182,7 +214,15 @@ const EXTENDED_PATTERNS_BY_LOCALE = {
     turnsSuffix: '{0}, {1}턴',
     threadsOpen: '열린 스레드 {0}개',
     postsCount: '게시물 {0}개',
-    overDuration: '{0} 이상'
+    overDuration: '{0} 이상',
+    pctUsed: '{0}% 사용됨',
+    tokensOfTotal: '{0} / {1} 토큰',
+    contextWindowPctFull: '컨텍스트 창 {0}% 사용됨',
+    pctContextWindowUsed: '컨텍스트 창의 {0}% 사용됨',
+    planStepsDone: '계획: {0}/{1}단계 완료',
+    toggleTarget: '{0} 전환',
+    breadcrumbProject: '프로젝트: {0}',
+    breadcrumbConversation: '대화: {0}'
   },
   ru: {
     justNow: 'только что',
@@ -221,7 +261,15 @@ const EXTENDED_PATTERNS_BY_LOCALE = {
     turnsSuffix: '{0}, ходов: {1}',
     threadsOpen: 'Открыто веток: {0}',
     postsCount: 'Записей: {0}',
-    overDuration: 'более {0}'
+    overDuration: 'более {0}',
+    pctUsed: 'Использовано {0}%',
+    tokensOfTotal: '{0} из {1} токенов',
+    contextWindowPctFull: 'Контекстное окно заполнено на {0}%',
+    pctContextWindowUsed: 'Использовано {0}% контекстного окна',
+    planStepsDone: 'План: выполнено шагов {0} из {1}',
+    toggleTarget: 'Переключить {0}',
+    breadcrumbProject: 'Проект: {0}',
+    breadcrumbConversation: 'Диалог: {0}'
   },
   vi: {
     justNow: 'vừa xong',
@@ -260,7 +308,15 @@ const EXTENDED_PATTERNS_BY_LOCALE = {
     turnsSuffix: '{0}, {1} lượt',
     threadsOpen: '{0} luồng đang mở',
     postsCount: '{0} bài viết',
-    overDuration: 'hơn {0}'
+    overDuration: 'hơn {0}',
+    pctUsed: 'Đã dùng {0}%',
+    tokensOfTotal: '{0} / {1} token',
+    contextWindowPctFull: 'Đã dùng {0}% cửa sổ ngữ cảnh',
+    pctContextWindowUsed: 'Đã dùng {0}% cửa sổ ngữ cảnh',
+    planStepsDone: 'Kế hoạch: đã xong {0}/{1} bước',
+    toggleTarget: 'Bật/tắt {0}',
+    breadcrumbProject: 'Dự án: {0}',
+    breadcrumbConversation: 'Cuộc trò chuyện: {0}'
   },
   hi: {
     justNow: 'अभी',
@@ -299,7 +355,15 @@ const EXTENDED_PATTERNS_BY_LOCALE = {
     turnsSuffix: '{0}, {1} बारी',
     threadsOpen: '{0} थ्रेड खुले हैं',
     postsCount: '{0} पोस्ट',
-    overDuration: '{0} से अधिक'
+    overDuration: '{0} से अधिक',
+    pctUsed: '{0}% उपयोग किया गया',
+    tokensOfTotal: '{0} / {1} टोकन',
+    contextWindowPctFull: 'संदर्भ विंडो {0}% भरी है',
+    pctContextWindowUsed: 'संदर्भ विंडो का {0}% उपयोग किया गया',
+    planStepsDone: 'योजना: {0}/{1} चरण पूर्ण',
+    toggleTarget: '{0} टॉगल करें',
+    breadcrumbProject: 'प्रोजेक्ट: {0}',
+    breadcrumbConversation: 'बातचीत: {0}'
   },
   id: {
     justNow: 'baru saja',
@@ -338,7 +402,15 @@ const EXTENDED_PATTERNS_BY_LOCALE = {
     turnsSuffix: '{0}, {1} giliran',
     threadsOpen: '{0} utas terbuka',
     postsCount: '{0} kiriman',
-    overDuration: 'lebih dari {0}'
+    overDuration: 'lebih dari {0}',
+    pctUsed: '{0}% terpakai',
+    tokensOfTotal: '{0} dari {1} token',
+    contextWindowPctFull: 'Jendela konteks terisi {0}%',
+    pctContextWindowUsed: '{0}% jendela konteks terpakai',
+    planStepsDone: 'Rencana: {0}/{1} langkah selesai',
+    toggleTarget: 'Alihkan {0}',
+    breadcrumbProject: 'Proyek: {0}',
+    breadcrumbConversation: 'Percakapan: {0}'
   },
   th: {
     justNow: 'เมื่อสักครู่',
@@ -377,7 +449,15 @@ const EXTENDED_PATTERNS_BY_LOCALE = {
     turnsSuffix: '{0}, {1} รอบ',
     threadsOpen: 'เปิดอยู่ {0} เธรด',
     postsCount: '{0} โพสต์',
-    overDuration: 'มากกว่า {0}'
+    overDuration: 'มากกว่า {0}',
+    pctUsed: 'ใช้ไป {0}%',
+    tokensOfTotal: '{0} จาก {1} โทเค็น',
+    contextWindowPctFull: 'หน้าต่างบริบทใช้ไป {0}%',
+    pctContextWindowUsed: 'ใช้หน้าต่างบริบทไป {0}%',
+    planStepsDone: 'แผน: เสร็จแล้ว {0}/{1} ขั้นตอน',
+    toggleTarget: 'สลับ {0}',
+    breadcrumbProject: 'โปรเจกต์: {0}',
+    breadcrumbConversation: 'การสนทนา: {0}'
   },
   es: {
     justNow: 'ahora mismo',
@@ -416,7 +496,15 @@ const EXTENDED_PATTERNS_BY_LOCALE = {
     turnsSuffix: '{0}, {1} turnos',
     threadsOpen: '{0} hilos abiertos',
     postsCount: '{0} publicaciones',
-    overDuration: 'más de {0}'
+    overDuration: 'más de {0}',
+    pctUsed: '{0}% en uso',
+    tokensOfTotal: '{0} de {1} tokens',
+    contextWindowPctFull: 'Ventana de contexto al {0}%',
+    pctContextWindowUsed: '{0}% de la ventana de contexto en uso',
+    planStepsDone: 'Plan: {0} de {1} pasos completados',
+    toggleTarget: 'Alternar {0}',
+    breadcrumbProject: 'Proyecto: {0}',
+    breadcrumbConversation: 'Conversación: {0}'
   },
   fr: {
     justNow: 'à l’instant',
@@ -455,7 +543,15 @@ const EXTENDED_PATTERNS_BY_LOCALE = {
     turnsSuffix: '{0}, {1} tours',
     threadsOpen: '{0} fils ouverts',
     postsCount: '{0} publications',
-    overDuration: 'plus de {0}'
+    overDuration: 'plus de {0}',
+    pctUsed: '{0} % utilisés',
+    tokensOfTotal: '{0} sur {1} jetons',
+    contextWindowPctFull: 'Fenêtre de contexte utilisée à {0} %',
+    pctContextWindowUsed: '{0} % de la fenêtre de contexte utilisés',
+    planStepsDone: 'Plan : {0} sur {1} étapes terminées',
+    toggleTarget: 'Basculer {0}',
+    breadcrumbProject: 'Projet : {0}',
+    breadcrumbConversation: 'Conversation : {0}'
   },
   de: {
     justNow: 'gerade eben',
@@ -494,7 +590,15 @@ const EXTENDED_PATTERNS_BY_LOCALE = {
     turnsSuffix: '{0}, {1} Durchgänge',
     threadsOpen: '{0} Threads offen',
     postsCount: '{0} Beiträge',
-    overDuration: 'über {0}'
+    overDuration: 'über {0}',
+    pctUsed: '{0} % belegt',
+    tokensOfTotal: '{0} von {1} Token',
+    contextWindowPctFull: 'Kontextfenster zu {0} % belegt',
+    pctContextWindowUsed: '{0} % des Kontextfensters belegt',
+    planStepsDone: 'Plan: {0} von {1} Schritten erledigt',
+    toggleTarget: '{0} umschalten',
+    breadcrumbProject: 'Projekt: {0}',
+    breadcrumbConversation: 'Unterhaltung: {0}'
   },
   pt: {
     justNow: 'agora mesmo',
@@ -533,7 +637,15 @@ const EXTENDED_PATTERNS_BY_LOCALE = {
     turnsSuffix: '{0}, {1} turnos',
     threadsOpen: '{0} tópicos abertos',
     postsCount: '{0} publicações',
-    overDuration: 'mais de {0}'
+    overDuration: 'mais de {0}',
+    pctUsed: '{0}% em uso',
+    tokensOfTotal: '{0} de {1} tokens',
+    contextWindowPctFull: 'Janela de contexto {0}% em uso',
+    pctContextWindowUsed: '{0}% da janela de contexto em uso',
+    planStepsDone: 'Plano: {0} de {1} etapas concluídas',
+    toggleTarget: 'Alternar {0}',
+    breadcrumbProject: 'Projeto: {0}',
+    breadcrumbConversation: 'Conversa: {0}'
   },
   it: {
     justNow: 'proprio ora',
@@ -572,7 +684,15 @@ const EXTENDED_PATTERNS_BY_LOCALE = {
     turnsSuffix: '{0}, {1} turni',
     threadsOpen: '{0} discussioni aperte',
     postsCount: '{0} post',
-    overDuration: 'oltre {0}'
+    overDuration: 'oltre {0}',
+    pctUsed: '{0}% in uso',
+    tokensOfTotal: '{0} di {1} token',
+    contextWindowPctFull: 'Finestra di contesto al {0}%',
+    pctContextWindowUsed: '{0}% della finestra di contesto in uso',
+    planStepsDone: 'Piano: {0} di {1} passaggi completati',
+    toggleTarget: 'Attiva/disattiva {0}',
+    breadcrumbProject: 'Progetto: {0}',
+    breadcrumbConversation: 'Conversazione: {0}'
   }
 };
 
@@ -589,7 +709,9 @@ const RAW_SUPPORTED_LOCALES = {
       permDefault: '默认确认',
       buttonView: '查看',
       promptType: '输入',
-      themeSystem: '跟随系统'
+      themeSystem: '跟随系统',
+      contextFree: '剩余可用',
+      aiStudioLeadAdd: '添加'
     },
     patterns: {
       pctLeft: '剩余 {0}%',
@@ -694,7 +816,9 @@ const RAW_SUPPORTED_LOCALES = {
       permDefault: '預設確認',
       buttonView: '檢視',
       promptType: '輸入',
-      themeSystem: '跟隨系統'
+      themeSystem: '跟隨系統',
+      contextFree: '剩餘可用',
+      aiStudioLeadAdd: '新增'
     },
     patterns: {
       pctLeft: '剩餘 {0}%',
@@ -800,7 +924,9 @@ const RAW_SUPPORTED_LOCALES = {
       permDefault: '默认确认',
       buttonView: '查看',
       promptType: '输入',
-      themeSystem: '跟随系统'
+      themeSystem: '跟随系统',
+      contextFree: '剩余可用',
+      aiStudioLeadAdd: '添加'
     },
     patterns: {
       showMoreSubagents: '展开其余 {0} 个 Subagent',
@@ -821,7 +947,9 @@ const RAW_SUPPORTED_LOCALES = {
       permDefault: '標準（確認あり）',
       buttonView: '表示',
       promptType: '入力',
-      themeSystem: 'システムに従う'
+      themeSystem: 'システムに従う',
+      contextFree: '空き容量',
+      aiStudioLeadAdd: ''
     },
     patterns: {
       pctLeft: '残り {0}%',
@@ -926,7 +1054,9 @@ const RAW_SUPPORTED_LOCALES = {
       permDefault: '기본 (민감 작업 확인)',
       buttonView: '보기',
       promptType: '입력',
-      themeSystem: '시스템 설정 따르기'
+      themeSystem: '시스템 설정 따르기',
+      contextFree: '여유 공간',
+      aiStudioLeadAdd: ''
     },
     patterns: {
       pctLeft: '{0}% 남음',
@@ -1031,7 +1161,9 @@ const RAW_SUPPORTED_LOCALES = {
       permDefault: 'Mặc định (Hỏi trước)',
       buttonView: 'Xem',
       promptType: 'Nhập',
-      themeSystem: 'Theo hệ thống'
+      themeSystem: 'Theo hệ thống',
+      contextFree: 'Còn trống',
+      aiStudioLeadAdd: 'Thêm'
     },
     patterns: {
       pctLeft: 'Còn {0}%',
@@ -1136,7 +1268,9 @@ const RAW_SUPPORTED_LOCALES = {
       permDefault: 'डिफ़ॉल्ट (पुष्टि करें)',
       buttonView: 'देखें',
       promptType: 'टाइप करें',
-      themeSystem: 'सिस्टम के अनुसार'
+      themeSystem: 'सिस्टम के अनुसार',
+      contextFree: 'उपलब्ध',
+      aiStudioLeadAdd: ''
     },
     patterns: {
       pctLeft: '{0}% शेष',
@@ -1241,7 +1375,9 @@ const RAW_SUPPORTED_LOCALES = {
       permDefault: 'Default (Tanya Dulu)',
       buttonView: 'Lihat',
       promptType: 'Ketik',
-      themeSystem: 'Ikuti sistem'
+      themeSystem: 'Ikuti sistem',
+      contextFree: 'Tersedia',
+      aiStudioLeadAdd: 'Tambahkan'
     },
     patterns: {
       pctLeft: 'Tersisa {0}%',
@@ -1346,7 +1482,9 @@ const RAW_SUPPORTED_LOCALES = {
       permDefault: 'ค่าเริ่มต้น (ถามก่อนทำ)',
       buttonView: 'ดู',
       promptType: 'พิมพ์',
-      themeSystem: 'ตามระบบ'
+      themeSystem: 'ตามระบบ',
+      contextFree: 'คงเหลือ',
+      aiStudioLeadAdd: 'เพิ่ม'
     },
     patterns: {
       pctLeft: 'เหลือ {0}%',
@@ -1451,7 +1589,9 @@ const RAW_SUPPORTED_LOCALES = {
       permDefault: 'Predeterminado (preguntar)',
       buttonView: 'Ver',
       promptType: 'Escribir',
-      themeSystem: 'Según el sistema'
+      themeSystem: 'Según el sistema',
+      contextFree: 'Disponible',
+      aiStudioLeadAdd: 'Añade'
     },
     patterns: {
       pctLeft: '{0}% restante',
@@ -1556,7 +1696,9 @@ const RAW_SUPPORTED_LOCALES = {
       permDefault: 'Par défaut (demander)',
       buttonView: 'Afficher',
       promptType: 'Saisir',
-      themeSystem: 'Système'
+      themeSystem: 'Système',
+      contextFree: 'Disponible',
+      aiStudioLeadAdd: 'Ajoutez'
     },
     patterns: {
       pctLeft: '{0} % restant',
@@ -1661,7 +1803,9 @@ const RAW_SUPPORTED_LOCALES = {
       permDefault: 'Standard (nachfragen)',
       buttonView: 'Anzeigen',
       promptType: 'Eingeben',
-      themeSystem: 'Systemstandard'
+      themeSystem: 'Systemstandard',
+      contextFree: 'Frei',
+      aiStudioLeadAdd: 'Fügen Sie'
     },
     patterns: {
       pctLeft: '{0} % übrig',
@@ -1766,7 +1910,9 @@ const RAW_SUPPORTED_LOCALES = {
       permDefault: 'Padrão (perguntar)',
       buttonView: 'Ver',
       promptType: 'Digitar',
-      themeSystem: 'Seguir o sistema'
+      themeSystem: 'Seguir o sistema',
+      contextFree: 'Disponível',
+      aiStudioLeadAdd: 'Adicione'
     },
     patterns: {
       pctLeft: '{0}% restante',
@@ -1871,7 +2017,9 @@ const RAW_SUPPORTED_LOCALES = {
       permDefault: 'Predefinito (chiedi conferma)',
       buttonView: 'Visualizza',
       promptType: 'Digita',
-      themeSystem: 'Segui sistema'
+      themeSystem: 'Segui sistema',
+      contextFree: 'Disponibile',
+      aiStudioLeadAdd: 'Aggiungi'
     },
     patterns: {
       pctLeft: '{0}% rimanente',
@@ -1976,7 +2124,9 @@ const RAW_SUPPORTED_LOCALES = {
       permDefault: 'По умолчанию (с подтверждением)',
       buttonView: 'Открыть',
       promptType: 'Введите',
-      themeSystem: 'Системная'
+      themeSystem: 'Системная',
+      contextFree: 'Свободно',
+      aiStudioLeadAdd: 'Добавьте'
     },
     patterns: {
       pctLeft: 'Осталось {0}%',

@@ -7,7 +7,7 @@
   <b>Stable</b>은 물론 수시로 자동 업데이트되는 <b>Insiders</b>에서도 재패치 없이 한국어 UI가 그대로 유지됩니다 — <code>app.asar</code> 무개조 · macOS 공식 서명 유지.
 </p>
 
-**Google Antigravity**, **Antigravity IDE** 및 **공식 VS Code 확장(`Google.google-antigravity`)** 순수 텍스트 네이티브 한글화·다국어 언어팩(**15개 오프라인 사전 × 각 2,893개 항목**). IDE 호스트 언어팩 자동 동기화와 기본 언어팩이 지원하지 않는 **우측 Agent 패널 · Antigravity Settings · 마켓플레이스 · 슬래시 명령어 설명 · Swarm 보드 · 컨텍스트 메뉴 · 인라인 버튼** 실시간 번역을 동시에 처리합니다.
+**Google Antigravity**, **Antigravity IDE** 및 **공식 VS Code 확장(`Google.google-antigravity`)** 순수 텍스트 네이티브 한글화·다국어 언어팩(**15개 오프라인 사전 × 각 2,931개 항목**). IDE 호스트 언어팩 자동 동기화와 기본 언어팩이 지원하지 않는 **우측 Agent 패널 · Antigravity Settings · 마켓플레이스 · 슬래시 명령어 설명 · Swarm 보드 · 컨텍스트 메뉴 · 인라인 버튼** 실시간 번역을 동시에 처리합니다.
 
 <p>
   <a href="../README.md">English</a> ·

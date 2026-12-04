@@ -185,7 +185,13 @@ const LIVE_DOM_SCAN_EXPR = `(() => {
 })()`;
 
 const DYNAMIC_KNOWN_PATTERNS = [
-  /^\d+(?:\.\d+)?%\s*left$/i,
+  /^\d+(?:\.\d+)?%\s*(?:left|used)$/i,
+  /^[\d.,]+\s*[KMB]?\s+of\s+[\d.,]+\s*[KMB]?\s+tokens?$/i,
+  /^Context window\s+\d+(?:\.\d+)?%\s+full$/i,
+  /^\d+(?:\.\d+)?%\s+of the context window used$/i,
+  /^Plan,\s*\d+\s+of\s+\d+\s+steps?\s+done$/i,
+  /^(?:Project|Conversation):\s+.+$/i,
+  /^Toggle\s+.+$/,
   /^\d+\s*(?:s|sec|secs|m|min|mins|h|hr|hrs|d|w|mo|y|yr|yrs)\s+ago$/i,
   /^Resets in\s+.+$/i,
   /^(?:Weekly|Daily|Monthly|\d+\s*[smhd])\s+limit(?:,\s*resets in\s+.+)?$/i,
