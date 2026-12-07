@@ -7,7 +7,7 @@
   无论是正式版升级还是高频日更的 <b>Insiders</b> 自动更新，界面汉化始终自动生效——无需每次更新后重打补丁，不改 <code>app.asar</code>，完整保留 macOS 官方公证签名。
 </p>
 
-覆盖 **Google Antigravity（Stable &amp; Insiders）**、**Antigravity IDE** 与 **VS Code 官方插件版（`Google.google-antigravity`）** 的纯文本原生多语言包（**内置 15 套离线词库 × 2,931 条**），自动同步 IDE 外壳语言包，并将官方语言包覆盖不到的**右侧 Agent 面板、Antigravity Settings 专属设置页、插件市场、斜杠命令与内置技能说明、Swarm 协作看板、系统通知卡片、上下文菜单与行内按钮**实时本地化。
+覆盖 **Google Antigravity（Stable &amp; Insiders）**、**Antigravity IDE** 与 **VS Code 官方插件版（`Google.google-antigravity`）** 的纯文本原生多语言包（**内置 15 套离线词库 × 3,003 条**），自动同步 IDE 外壳语言包，并将官方语言包覆盖不到的**右侧 Agent 面板、Antigravity Settings 专属设置页、插件市场、斜杠命令与内置技能说明、Swarm 协作看板、系统通知卡片、上下文菜单与行内按钮**实时本地化。
 
 <p>
   <a href="../README.md">English</a> ·
@@ -20,10 +20,10 @@
 
 <p>
   <a href="#架构与透明边界"><img src="./assets/badge-updates.svg" alt="客户端升级永不掉翻译" /></a>
-  <img src="./assets/badge-antigravity.svg" alt="兼容 Antigravity 2.35+、IDE 与 VS Code" />
+  <img src="./assets/badge-antigravity.svg" alt="兼容 Antigravity 2.3X、IDE 与 VS Code" />
   <img src="./assets/badge-vscode.svg" alt="支持 VS Code 官方插件版" />
-  <a href="#install-history"><img src="https://raw.githubusercontent.com/CHANPAJN/antigravity-langpack/main/docs/assets/badge-clones.svg?v=4019" alt="累计独立克隆" /></a>
-  <a href="../LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-blue?style=flat-square" alt="GPL-3.0 License" /></a>
+  <a href="#install-history"><img src="https://raw.githubusercontent.com/CHANPAJN/antigravity-langpack/main/docs/assets/badge-clones.svg?v=5513" alt="累计独立克隆" /></a>
+  <a href="../LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue?style=flat-square" alt="MIT License" /></a>
   <a href="https://linux.do"><img src="https://img.shields.io/badge/Community-LINUX%20DO-1C1C1E?style=flat-square&logo=linux&logoColor=34D399" alt="LINUX DO" /></a>
 </p>
 
@@ -130,6 +130,7 @@ node cli.mjs uninstall       # 彻底卸载服务、清理快捷方式参数并�
 - **无侵入事件流挂载**：守护进程仅通过 `127.0.0.1` 建立单条持久化 CDP WebSocket（监听 `Page.frameNavigated`、`Target.targetCreated` 与 `Runtime.bindingCalled`，空闲 CPU 约 `0.0%`），不触碰客户端安装目录与 `app.asar`。
 - **DOM 隔离、按需上下文菜单与 `WeakMap` 还原**：严格跳过 Monaco 代码编辑器、左侧文件树、顶部代码标签页、用户自定义目录/分组/分支名、集成终端、代码块与插件原生文档，同时精准覆盖系统通知气泡与瞬时触发的上下文菜单（待机与流式输出零额外开销）；通过 `WeakMap` 保存原始文本节点，切换语言或切回英文时内存级直接还原。
 - **冷启动端口补参（`autoRelaunchCdp: true`）**：Windows 自动为桌面与任务栏快捷方式补齐调试端口参数；若从 `antigravity-ide://` 协议链接或自定义代理脚本裸启动未带调试口，仅在进程刚启动 `<15s` 且无近期对话写入时自动继承原代理变量与启动参数、发送温和关闭请求（`CloseMainWindow` / `SIGTERM`，绝不使用 `-Force` 或 `SIGKILL` 强杀）并带参重开一次，可在 `dict/config.json` 中设为 `false` 关闭。
+- **本地自定义词条覆盖与术语豁免（`dict/custom.json`）**：支持在本地放置可选的 `dict/custom.json`（或按语种放置 `dict/custom.<locale>.json`）热覆盖任意内置译文，或将指定英文术语设为空字符串 `""` / 原词豁免不翻译，保存后自动热加载生效，无需重启窗口。
 - **默认零采集与零越界配置**：`collectUntranslated`、`autoSyncAi`、`syncAiOutputLang` 默认全部为 `false`，默认安装不修改 `~/.gemini/config/` 下的任何规则或技能文件。
 
 ## 配套轻量工具（按需独立选装）
@@ -219,7 +220,7 @@ rules:
 
 </details>
 
-## 预置词库（15 套 × 2,931 条，覆盖设置全子项、斜杠命令与内置技能说明、插件市场与 Swarm 看板）
+## 预置词库（15 套 × 3,003 条，覆盖设置全子项、斜杠命令与内置技能说明、插件市场与 Swarm 看板）
 
 `zh-CN` 简体中文 · `zh-SG` 简体中文（英文术语） · `zh-TW` 繁體中文 · `ja` 日本語 · `ko` 한국어 · `ru` Русский · `vi` Tiếng Việt · `hi` हिन्दी · `id` Bahasa Indonesia · `th` ภาษาไทย · `es` Español · `fr` Français · `de` Deutsch · `pt` Português · `it` Italiano
 
@@ -227,9 +228,9 @@ rules:
 
 <a id="install-history"></a>
 <p align="center">
-  <img src="https://raw.githubusercontent.com/CHANPAJN/antigravity-langpack/main/docs/assets/clone-history.svg?v=4019" width="880" alt="累计独立克隆增长趋势图" />
+  <img src="https://raw.githubusercontent.com/CHANPAJN/antigravity-langpack/main/docs/assets/clone-history.svg?v=5513" width="880" alt="累计独立克隆增长趋势图" />
 </p>
 
 ## 许可协议
 
-基于 [GNU General Public License v3.0 (GPL-3.0)](../LICENSE) 开源发布。感谢 [LINUX DO](https://linux.do) 社区的交流与反馈支持。
+基于 [MIT License](../LICENSE) 开源发布。感谢 [LINUX DO](https://linux.do) 社区的交流与反馈支持。

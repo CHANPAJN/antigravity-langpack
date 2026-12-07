@@ -19,6 +19,7 @@ export const PROMPTS_DIR = path.join(PROJECT_ROOT, 'prompts');
 export const FILES = Object.freeze({
   config: path.join(DICT_DIR, 'config.json'),
   customCss: path.join(DICT_DIR, 'custom.css'),
+  customDict: path.join(DICT_DIR, 'custom.json'),
   injector: path.join(SRC_DIR, 'injector.js')
 });
 
@@ -45,6 +46,7 @@ export function resolveLocaleFiles(localeCode = 'zh-CN') {
     fallbackBaseDict: fallbackBase,
     baseDict: path.join(DICT_DIR, `base.${code}.json`),
     learnedDict: path.join(DICT_DIR, `learned.${code}.json`),
+    customLocaleDict: path.join(DICT_DIR, `custom.${code}.json`),
     promptSpec: path.join(PROMPTS_DIR, spec.promptFile)
   };
 }
@@ -270,18 +272,66 @@ export function sanitizeFlatDictionary(obj) {
   return clean;
 }
 
-export function loadMergedDictionary(localeCode = 'zh-CN') {
+export function parseCustomDictionary(obj) {
+  const overrides = Object.create(null);
+  const exemptions = new Set();
+  if (!obj || typeof obj !== 'object' || Array.isArray(obj)) {
+    return { overrides, exemptions };
+  }
+  for (const [k, v] of Object.entries(obj)) {
+    if (!k || k.startsWith('_')) continue;
+    const keyTrimmed = k.trim();
+    if (!keyTrimmed) continue;
+    if (v === null || v === false) {
+      exemptions.add(k);
+      exemptions.add(keyTrimmed);
+      continue;
+    }
+    if (typeof v !== 'string') continue;
+    const valTrimmed = v.trim();
+    if (!valTrimmed || valTrimmed === k || valTrimmed === keyTrimmed) {
+      exemptions.add(k);
+      exemptions.add(keyTrimmed);
+    } else if (!/[<>]/.test(v)) {
+      overrides[k] = v;
+      exemptions.delete(k);
+      exemptions.delete(keyTrimmed);
+    }
+  }
+  return { overrides, exemptions };
+}
+
+export function loadMergedDictionary(localeCode = 'zh-CN', { customDictPath = FILES.customDict } = {}) {
   const norm = normalizeLocaleCode(localeCode);
   if (norm === 'en') {
-    return { localeFiles: resolveLocaleFiles('en'), merged: Object.create(null) };
+    return { localeFiles: resolveLocaleFiles('en'), merged: Object.create(null), exemptions: [] };
   }
   const lf = resolveLocaleFiles(norm);
   const fbDict = lf.fallbackBaseDict ? sanitizeFlatDictionary(readJsonFile(lf.fallbackBaseDict, {})) : {};
   const baseDict = sanitizeFlatDictionary(readJsonFile(lf.baseDict, {}));
   const learnedDict = sanitizeFlatDictionary(readJsonFile(lf.learnedDict, {}));
+  const merged = Object.assign(Object.create(null), fbDict, baseDict, learnedDict);
+
+  const globalCustom = parseCustomDictionary(readJsonFile(customDictPath, {}));
+  const localeCustom = parseCustomDictionary(readJsonFile(lf.customLocaleDict, {}));
+  const exemptSet = new Set([...globalCustom.exemptions, ...localeCustom.exemptions]);
+
+  for (const [k, v] of Object.entries(globalCustom.overrides)) {
+    merged[k] = v;
+  }
+  for (const [k, v] of Object.entries(localeCustom.overrides)) {
+    merged[k] = v;
+    exemptSet.delete(k);
+    exemptSet.delete(k.trim());
+  }
+  for (const ex of exemptSet) {
+    delete merged[ex];
+  }
+
   return {
     localeFiles: lf,
-    merged: Object.assign(Object.create(null), fbDict, baseDict, learnedDict)
+    merged,
+    exemptions: Array.from(exemptSet)
   };
 }
 
@@ -303,6 +353,8 @@ export function createPayloadBuilder() {
       statSignature(lf.fallbackBaseDict),
       statSignature(lf.baseDict),
       statSignature(lf.learnedDict),
+      statSignature(FILES.customDict),
+      statSignature(lf.customLocaleDict),
       statSignature(FILES.customCss),
       statSignature(FILES.injector)
     ].join('|');
@@ -329,7 +381,7 @@ export function createPayloadBuilder() {
       syncAiOutputLang: rawCfg.syncAiOutputLang === true
     };
 
-    const { merged } = loadMergedDictionary(locale);
+    const { merged, exemptions } = loadMergedDictionary(locale);
     const dictCount = Object.keys(merged).length;
     const customCss = config.enableCustomCss ? readTextFile(FILES.customCss, '') : '';
     const injectorTemplate = readTextFile(FILES.injector, '');
@@ -338,6 +390,7 @@ export function createPayloadBuilder() {
       .createHash('sha256')
       .update(JSON.stringify(config))
       .update(JSON.stringify(merged))
+      .update(JSON.stringify(exemptions))
       .update(customCss)
       .update(injectorTemplate)
       .digest('hex')
@@ -351,6 +404,7 @@ export function createPayloadBuilder() {
       syncAiOutputLang: config.syncAiOutputLang,
       collectUntranslated: config.collectUntranslated,
       customCss,
+      customExemptions: exemptions,
       localeOptions: LOCALE_MENU_OPTIONS,
       contextOverrides: lf.spec.contextOverrides,
       patterns: lf.spec.patterns,

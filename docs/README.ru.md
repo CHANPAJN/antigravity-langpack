@@ -7,7 +7,7 @@
   Локализация автоматически сохраняется при любых автообновлениях <b>Stable</b> и ежедневных сборок <b>Insiders</b> — без повторного патчинга, без правки <code>app.asar</code> и с сохранением подписи macOS.
 </p>
 
-Нативный текстовый языковой пакет и русификатор (**15 офлайн-локалей × 2 931 строки**) для **Google Antigravity**, **Antigravity IDE** и **официального расширения VS Code (`Google.google-antigravity`)** — синхронизирует языковой пакет оболочки IDE и переводит встроенную **боковую панель Agent, настройки Antigravity Settings, каталог Marketplace, описания слэш-команд, панель Swarm, контекстные меню и инлайн-кнопки**.
+Нативный текстовый языковой пакет и русификатор (**15 офлайн-локалей × 3 003 строки**) для **Google Antigravity**, **Antigravity IDE** и **официального расширения VS Code (`Google.google-antigravity`)** — синхронизирует языковой пакет оболочки IDE и переводит встроенную **боковую панель Agent, настройки Antigravity Settings, каталог Marketplace, описания слэш-команд, панель Swarm, контекстные меню и инлайн-кнопки**.
 
 <p>
   <a href="../README.md">English</a> ·
@@ -20,10 +20,10 @@
 
 <p>
   <a href="#архитектура-и-приватность"><img src="./assets/badge-updates.svg" alt="Перевод не слетает при обновлениях" /></a>
-  <img src="./assets/badge-antigravity.svg" alt="Antigravity 2.35+ · IDE · VS Code" />
+  <img src="./assets/badge-antigravity.svg" alt="Antigravity 2.3X · IDE · VS Code" />
   <img src="./assets/badge-vscode.svg" alt="Поддержка расширения VS Code" />
-  <a href="#install-history"><img src="https://raw.githubusercontent.com/CHANPAJN/antigravity-langpack/main/docs/assets/badge-clones.svg?v=4019" alt="Уникальные клонирования" /></a>
-  <a href="../LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-blue?style=flat-square" alt="GPL-3.0 License" /></a>
+  <a href="#install-history"><img src="https://raw.githubusercontent.com/CHANPAJN/antigravity-langpack/main/docs/assets/badge-clones.svg?v=5513" alt="Уникальные клонирования" /></a>
+  <a href="../LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue?style=flat-square" alt="MIT License" /></a>
 </p>
 
 <img src="./demo.gif" width="840" alt="antigravity-langpack Appearance Switcher" />
@@ -194,9 +194,9 @@ rules:
 
 <a id="install-history"></a>
 <p align="center">
-  <img src="https://raw.githubusercontent.com/CHANPAJN/antigravity-langpack/main/docs/assets/clone-history.svg?v=4019" width="880" alt="Динамика уникальных Git-клонирований" />
+  <img src="https://raw.githubusercontent.com/CHANPAJN/antigravity-langpack/main/docs/assets/clone-history.svg?v=5513" width="880" alt="Динамика уникальных Git-клонирований" />
 </p>
 
 ## Лицензия
 
-Распространяется на условиях [GNU General Public License v3.0 (GPL-3.0)](../LICENSE).
+Распространяется на условиях [MIT License](../LICENSE).

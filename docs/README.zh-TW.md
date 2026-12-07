@@ -7,7 +7,7 @@
   無論是正式版升級或頻繁自動更新的 <b>Insiders</b>，中文化介面皆自動持續生效——無須每次更新後重新修補，免改 <code>app.asar</code>，完整保留 macOS 官方公證簽章。
 </p>
 
-涵蓋 **Google Antigravity（Stable &amp; Insiders）**、**Antigravity IDE** 與 **VS Code 官方擴充套件版（`Google.google-antigravity`）** 的純文字原生多語系介面包（**內建 15 套離線詞庫 × 2,931 條**），自動同步 IDE 外殼語言包，並將官方語言包未涵蓋的**右側 Agent 面板、Antigravity Settings 專屬設定頁、外掛市集、斜線指令說明、Swarm 協作看板與行內按鈕**即時在地化。
+涵蓋 **Google Antigravity（Stable &amp; Insiders）**、**Antigravity IDE** 與 **VS Code 官方擴充套件版（`Google.google-antigravity`）** 的純文字原生多語系介面包（**內建 15 套離線詞庫 × 3,003 條**），自動同步 IDE 外殼語言包，並將官方語言包未涵蓋的**右側 Agent 面板、Antigravity Settings 專屬設定頁、外掛市集、斜線指令說明、Swarm 協作看板與行內按鈕**即時在地化。
 
 <p>
   <a href="../README.md">English</a> ·
@@ -20,10 +20,10 @@
 
 <p>
   <a href="#架構與隱私邊界"><img src="./assets/badge-updates.svg" alt="用戶端升級永不掉翻譯" /></a>
-  <img src="./assets/badge-antigravity.svg" alt="相容 Antigravity 2.35+、IDE 與 VS Code" />
+  <img src="./assets/badge-antigravity.svg" alt="相容 Antigravity 2.3X、IDE 與 VS Code" />
   <img src="./assets/badge-vscode.svg" alt="支援 VS Code 官方擴充套件版" />
-  <a href="#install-history"><img src="https://raw.githubusercontent.com/CHANPAJN/antigravity-langpack/main/docs/assets/badge-clones.svg?v=4019" alt="累計獨立複製" /></a>
-  <a href="../LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-blue?style=flat-square" alt="GPL-3.0 License" /></a>
+  <a href="#install-history"><img src="https://raw.githubusercontent.com/CHANPAJN/antigravity-langpack/main/docs/assets/badge-clones.svg?v=5513" alt="累計獨立複製" /></a>
+  <a href="../LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue?style=flat-square" alt="MIT License" /></a>
 </p>
 
 <img src="./demo.gif" width="840" alt="antigravity-langpack Appearance Switcher" />
@@ -116,9 +116,9 @@ node cli.mjs uninstall       # 解除安裝並還原原版英文介面（一鍵�
 
 <a id="install-history"></a>
 <p align="center">
-  <img src="https://raw.githubusercontent.com/CHANPAJN/antigravity-langpack/main/docs/assets/clone-history.svg?v=4019" width="880" alt="累計獨立複製成長趨勢圖" />
+  <img src="https://raw.githubusercontent.com/CHANPAJN/antigravity-langpack/main/docs/assets/clone-history.svg?v=5513" width="880" alt="累計獨立複製成長趨勢圖" />
 </p>
 
 ## 授權條款
 
-採用 [GNU General Public License v3.0 (GPL-3.0)](../LICENSE) 開源授權條款。
+採用 [MIT License](../LICENSE) 開源授權條款。

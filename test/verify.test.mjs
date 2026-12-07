@@ -454,17 +454,17 @@ test('English mode (enabled: false) mounts MutationObserver without WHATWG attri
   assert.equal(elementsById.has('agi18n-language-row'), true, 'Display Language row must mount inside IDE Appearance card');
 });
 
-test('Security & transparency gates: GPL-3.0 license, default-off telemetry/AI sync, and zero force-kill in relauncher', () => {
+test('Security & transparency gates: MIT license, default-off telemetry/AI sync, and zero force-kill in relauncher', () => {
   assert.equal(DEFAULT_CONFIG.collectUntranslated, false);
   assert.equal(DEFAULT_CONFIG.autoSyncAi, false);
 
   const pkg = readJsonFile(path.join(PROJECT_ROOT, 'package.json'), {});
-  assert.equal(pkg.license, 'GPL-3.0-only');
+  assert.equal(pkg.license, 'MIT');
 
   const licenseText = fs.readFileSync(path.join(PROJECT_ROOT, 'LICENSE'), 'utf8');
-  assert.ok(licenseText.includes('GNU GENERAL PUBLIC LICENSE'));
-  assert.ok(licenseText.includes('Version 3, 29 June 2007'));
-  assert.ok(licenseText.split(/\r?\n/).length >= 600, 'LICENSE must preserve multi-line formatting for GitHub Licensee detection');
+  assert.ok(licenseText.includes('MIT License'));
+  assert.ok(licenseText.includes('Permission is hereby granted, free of charge'));
+  assert.ok(licenseText.split(/\r?\n/).length >= 18, 'LICENSE must preserve standard multi-line MIT formatting for GitHub Licensee detection');
 
   const relaunchSrc = fs.readFileSync(path.join(PROJECT_ROOT, 'src', 'relaunch.mjs'), 'utf8');
   assert.equal(/-Force\b|SIGKILL\b|taskkill\s+\/F/i.test(relaunchSrc), false, 'relaunch.mjs must never force-kill user processes');
@@ -1503,4 +1503,234 @@ test('Multi-TextNode leaf coalescing, Context Window Free disambiguation & AI St
   assert.equal(tokSpan.textContent, '44.6K of 512K tokens');
   assert.equal(freeText.nodeValue, 'Free');
   assert.equal(tailText.nodeValue, ' to use Gemini models at API pricing for chats on this computer.');
+});
+
+test('Custom dictionary overrides/exemptions, Slavic/European pluralization, control scope locks & dynamic exclusion rollback work', () => {
+  // 1. Custom dictionary override + exemption
+  const tmpCustom = path.join(os.tmpdir(), `ag-custom-test-${Date.now()}.json`);
+  try {
+    fs.writeFileSync(
+      tmpCustom,
+      JSON.stringify({
+        Settings: '偏好中心',
+        Artifacts: '',
+        Subagents: 'Subagents'
+      }),
+      'utf8'
+    );
+    const { merged, exemptions } = loadMergedDictionary('zh-CN', { customDictPath: tmpCustom });
+    assert.equal(merged.Settings, '偏好中心');
+    assert.equal(merged.Artifacts, undefined);
+    assert.equal(merged.Subagents, undefined);
+    assert.ok(exemptions.includes('Artifacts'));
+    assert.ok(exemptions.includes('Subagents'));
+  } finally {
+    fs.rmSync(tmpCustom, { force: true });
+  }
+
+  // 2. Injector VM verification for pluralization, scope locks, Show N More & dynamic exclusion rollback
+  const vm = { runInNewContext: (code, ctx) => new Function('with(this) { ' + code + ' }').call(ctx) };
+  const injectorSrc = fs.readFileSync(path.join(PROJECT_ROOT, 'src', 'injector.js'), 'utf8');
+  let observerCb = null;
+  class MockObserver {
+    constructor(cb) {
+      observerCb = cb;
+    }
+    observe() {}
+    disconnect() {}
+  }
+
+  const mkEl = (tag, attrs = {}, parent = null) => {
+    const attrMap = new Map(Object.entries(attrs));
+    const el = {
+      nodeType: 1,
+      tagName: tag.toUpperCase(),
+      isConnected: true,
+      parentElement: parent,
+      childNodes: [],
+      children: [],
+      get childElementCount() {
+        return this.children.length;
+      },
+      get textContent() {
+        return this.childNodes.map((c) => (c.nodeType === 3 ? c.nodeValue : c.textContent)).join('');
+      },
+      getAttribute: (k) => (attrMap.has(k) ? attrMap.get(k) : null),
+      setAttribute: (k, v) => attrMap.set(k, String(v)),
+      removeAttribute: (k) => attrMap.delete(k),
+      querySelectorAll: () => [],
+      closest(sel) {
+        let cur = this;
+        while (cur) {
+          if (sel.includes('contenteditable="true"') && cur.getAttribute('contenteditable') === 'true') return cur;
+          if (sel.includes('data-agi18n-ignore="true"') && cur.getAttribute('data-agi18n-ignore') === 'true') return cur;
+          if (sel.includes('button') && cur.tagName === 'BUTTON') return cur;
+          if (sel.includes('[role="menuitem"]') && cur.getAttribute('role') === 'menuitem') return cur;
+          cur = cur.parentElement;
+        }
+        return null;
+      }
+    };
+    if (parent) {
+      parent.childNodes.push(el);
+      parent.children.push(el);
+    }
+    return el;
+  };
+  const mkText = (val, parent) => {
+    const tn = { nodeType: 3, nodeValue: val, isConnected: true, parentElement: parent };
+    parent.childNodes.push(tn);
+    return tn;
+  };
+
+  const fakeBody = mkEl('body');
+  const showMoreBtn = mkEl('button', {}, fakeBody);
+  const showMoreTxt = mkText('Show 2 More', showMoreBtn);
+
+  const forkBtn = mkEl('button', {}, fakeBody);
+  const forkBtnTxt = mkText('Fork', forkBtn);
+  const forkPlainDiv = mkEl('div', {}, fakeBody);
+  const forkPlainTxt = mkText('Fork', forkPlainDiv);
+
+  const editableCard = mkEl('div', {}, fakeBody);
+  const editableTxt = mkText('Restore Conversation', editableCard);
+
+  const ruTask1 = mkText('1 task running', mkEl('span', {}, fakeBody));
+  const ruTask2 = mkText('2 tasks running', mkEl('span', {}, fakeBody));
+  const ruTask5 = mkText('5 tasks running', mkEl('span', {}, fakeBody));
+  const ruTask11 = mkText('11 tasks running', mkEl('span', {}, fakeBody));
+  const ruTask21 = mkText('21 tasks running', mkEl('span', {}, fakeBody));
+
+  const deFiles1 = mkText('1 file changed', mkEl('span', {}, fakeBody));
+  const deFiles3 = mkText('3 files changed', mkEl('span', {}, fakeBody));
+
+  const walkNodes = (root, out = []) => {
+    for (const c of root.childNodes || []) {
+      out.push(c);
+      if (c.nodeType === 1) walkNodes(c, out);
+    }
+    return out;
+  };
+
+  const sandbox = {
+    window: null,
+    document: {
+      hidden: false,
+      title: 'Antigravity',
+      body: fakeBody,
+      head: fakeBody,
+      getElementById: () => null,
+      querySelectorAll: () => [],
+      createTreeWalker: (root, what, filter) => {
+        const list = walkNodes(root);
+        let idx = 0;
+        const skipSubtrees = new Set();
+        const hasRejectedAncestor = (n) => {
+          let p = n.parentElement;
+          while (p && p !== root) {
+            if (skipSubtrees.has(p)) return true;
+            p = p.parentElement;
+          }
+          return false;
+        };
+        return {
+          currentNode: null,
+          nextNode() {
+            while (idx < list.length) {
+              const cand = list[idx++];
+              if (hasRejectedAncestor(cand)) continue;
+              if (cand.nodeType === 1 && !(what & 1)) continue;
+              if (cand.nodeType === 3 && !(what & 4)) continue;
+              const verdict = filter?.acceptNode ? filter.acceptNode(cand) : 1;
+              if (verdict === 2 && cand.nodeType === 1) {
+                skipSubtrees.add(cand);
+                continue;
+              }
+              if (verdict === 1) {
+                this.currentNode = cand;
+                return cand;
+              }
+            }
+            return null;
+          }
+        };
+      },
+      addEventListener() {},
+      removeEventListener() {}
+    },
+    NodeFilter: { SHOW_TEXT: 4, SHOW_ELEMENT: 1, FILTER_ACCEPT: 1, FILTER_REJECT: 2, FILTER_SKIP: 3 },
+    MutationObserver: MockObserver,
+    WeakMap,
+    Set,
+    Map,
+    requestAnimationFrame: (fn) => {
+      fn();
+      return 0;
+    },
+    cancelAnimationFrame: () => {},
+    setTimeout: () => 1,
+    clearTimeout: () => {}
+  };
+  sandbox.window = sandbox;
+  sandbox.window.top = sandbox.window;
+  sandbox.window.location = { protocol: 'https:', href: 'https://127.0.0.1:65119/' };
+
+  vm.runInNewContext(injectorSrc, sandbox);
+
+  // Boot zh-CN: verify Show 2 More, Fork control scope lock, and dynamic exclusion rollback
+  const zhSpec = getLocaleSpec('zh-CN');
+  const zhDict = loadMergedDictionary('zh-CN').merged;
+  sandbox.window.__AGI18N_BOOT__({
+    buildId: 'agi18n-zh-v190',
+    locale: 'zh-CN',
+    enabled: true,
+    customExemptions: [],
+    localeOptions: LOCALE_MENU_OPTIONS,
+    contextOverrides: zhSpec.contextOverrides,
+    patterns: zhSpec.patterns,
+    dict: zhDict
+  });
+
+  assert.equal(showMoreTxt.nodeValue, '再显示 2 项');
+  assert.equal(forkBtnTxt.nodeValue, zhDict.Fork);
+  assert.equal(forkPlainTxt.nodeValue, 'Fork', 'Ambiguous single word outside interactive controls must stay untouched');
+  assert.equal(editableTxt.nodeValue, '恢复对话');
+
+  // Dynamic attribute mutation turns editableCard into contenteditable="true" -> auto rollback to English
+  editableCard.setAttribute('contenteditable', 'true');
+  observerCb([{ type: 'attributes', attributeName: 'contenteditable', target: editableCard }]);
+  assert.equal(editableTxt.nodeValue, 'Restore Conversation');
+
+  // Boot Russian: verify 3-way Slavic pluralization (1 / 2..4 / 5..20 / 21)
+  const ruSpec = getLocaleSpec('ru');
+  const ruDict = loadMergedDictionary('ru').merged;
+  sandbox.window.__AGI18N_BOOT__({
+    buildId: 'agi18n-ru-v190',
+    locale: 'ru',
+    enabled: true,
+    localeOptions: LOCALE_MENU_OPTIONS,
+    contextOverrides: ruSpec.contextOverrides,
+    patterns: ruSpec.patterns,
+    dict: ruDict
+  });
+  assert.equal(ruTask1.nodeValue, '1 задача выполняется');
+  assert.equal(ruTask2.nodeValue, '2 задачи выполняются');
+  assert.equal(ruTask5.nodeValue, '5 задач выполняется');
+  assert.equal(ruTask11.nodeValue, '11 задач выполняется');
+  assert.equal(ruTask21.nodeValue, '21 задача выполняется');
+
+  // Boot German: verify 2-way singular/plural
+  const deSpec = getLocaleSpec('de');
+  const deDict = loadMergedDictionary('de').merged;
+  sandbox.window.__AGI18N_BOOT__({
+    buildId: 'agi18n-de-v190',
+    locale: 'de',
+    enabled: true,
+    localeOptions: LOCALE_MENU_OPTIONS,
+    contextOverrides: deSpec.contextOverrides,
+    patterns: deSpec.patterns,
+    dict: deDict
+  });
+  assert.equal(deFiles1.nodeValue, '1 Datei geändert');
+  assert.equal(deFiles3.nodeValue, '3 Dateien geändert');
 });
