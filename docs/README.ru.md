@@ -20,7 +20,7 @@
 
 <p>
   <a href="#архитектура-и-приватность"><img src="./assets/badge-updates.svg" alt="Перевод не слетает при обновлениях" /></a>
-  <img src="./assets/badge-antigravity.svg" alt="Antigravity 2.3X · IDE · VS Code" />
+  <img src="https://raw.githubusercontent.com/CHANPAJN/antigravity-langpack/main/docs/assets/badge-antigravity.svg?v=2.3x" alt="Antigravity 2.3X · IDE · VS Code" />
   <img src="./assets/badge-vscode.svg" alt="Поддержка расширения VS Code" />
   <a href="#install-history"><img src="https://raw.githubusercontent.com/CHANPAJN/antigravity-langpack/main/docs/assets/badge-clones.svg?v=5513" alt="Уникальные клонирования" /></a>
   <a href="../LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue?style=flat-square" alt="MIT License" /></a>

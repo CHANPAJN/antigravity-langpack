@@ -20,7 +20,7 @@
 
 <p>
   <a href="#架構與隱私邊界"><img src="./assets/badge-updates.svg" alt="用戶端升級永不掉翻譯" /></a>
-  <img src="./assets/badge-antigravity.svg" alt="相容 Antigravity 2.3X、IDE 與 VS Code" />
+  <img src="https://raw.githubusercontent.com/CHANPAJN/antigravity-langpack/main/docs/assets/badge-antigravity.svg?v=2.3x" alt="相容 Antigravity 2.3X、IDE 與 VS Code" />
   <img src="./assets/badge-vscode.svg" alt="支援 VS Code 官方擴充套件版" />
   <a href="#install-history"><img src="https://raw.githubusercontent.com/CHANPAJN/antigravity-langpack/main/docs/assets/badge-clones.svg?v=5513" alt="累計獨立複製" /></a>
   <a href="../LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue?style=flat-square" alt="MIT License" /></a>

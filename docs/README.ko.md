@@ -20,7 +20,7 @@
 
 <p>
   <a href="#아키텍처-및-프라이버시"><img src="./assets/badge-updates.svg" alt="앱 업데이트 후에도 번역 유지" /></a>
-  <img src="./assets/badge-antigravity.svg" alt="Antigravity 2.3X · IDE · VS Code" />
+  <img src="https://raw.githubusercontent.com/CHANPAJN/antigravity-langpack/main/docs/assets/badge-antigravity.svg?v=2.3x" alt="Antigravity 2.3X · IDE · VS Code" />
   <img src="./assets/badge-vscode.svg" alt="VS Code 공식 확장 지원" />
   <a href="#install-history"><img src="https://raw.githubusercontent.com/CHANPAJN/antigravity-langpack/main/docs/assets/badge-clones.svg?v=5513" alt="누적 고유 클론 수" /></a>
   <a href="../LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue?style=flat-square" alt="MIT License" /></a>

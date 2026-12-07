@@ -20,7 +20,7 @@
 
 <p>
   <a href="#アーキテクチャと透明性"><img src="./assets/badge-updates.svg" alt="アプリ更新後も翻訳を維持" /></a>
-  <img src="./assets/badge-antigravity.svg" alt="Antigravity 2.3X · IDE · VS Code" />
+  <img src="https://raw.githubusercontent.com/CHANPAJN/antigravity-langpack/main/docs/assets/badge-antigravity.svg?v=2.3x" alt="Antigravity 2.3X · IDE · VS Code" />
   <img src="./assets/badge-vscode.svg" alt="VS Code 公式拡張機能対応" />
   <a href="#install-history"><img src="https://raw.githubusercontent.com/CHANPAJN/antigravity-langpack/main/docs/assets/badge-clones.svg?v=5513" alt="累計ユニーク Clone 数" /></a>
   <a href="../LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue?style=flat-square" alt="MIT License" /></a>

@@ -22,7 +22,7 @@ Plain-text native UI localization pack (**15 offline locales × 3,003 entries**)
 
 <p>
   <a href="#how-it-works--operational-transparency"><img src="./docs/assets/badge-updates.svg" alt="Survives Every App Update Automatically" /></a>
-  <img src="./docs/assets/badge-antigravity.svg" alt="Compatible with Antigravity 2.3X, IDE & VS Code" />
+  <img src="https://raw.githubusercontent.com/CHANPAJN/antigravity-langpack/main/docs/assets/badge-antigravity.svg?v=2.3x" alt="Compatible with Antigravity 2.3X, IDE & VS Code" />
   <img src="./docs/assets/badge-vscode.svg" alt="Official VS Code Extension Supported" />
   <a href="#install-history"><img src="https://raw.githubusercontent.com/CHANPAJN/antigravity-langpack/main/docs/assets/badge-clones.svg?v=5513" alt="Unique Git Clones" /></a>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue?style=flat-square" alt="MIT License" /></a>
