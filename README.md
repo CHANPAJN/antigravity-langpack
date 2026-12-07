@@ -26,7 +26,6 @@ Plain-text native UI localization pack (**15 offline locales × 3,003 entries**)
   <img src="./docs/assets/badge-vscode.svg" alt="Official VS Code Extension Supported" />
   <a href="#install-history"><img src="https://raw.githubusercontent.com/CHANPAJN/antigravity-langpack/main/docs/assets/badge-clones.svg?v=5513" alt="Unique Git Clones" /></a>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue?style=flat-square" alt="MIT License" /></a>
-  <a href="https://linux.do"><img src="https://img.shields.io/badge/Community-LINUX%20DO-1C1C1E?style=flat-square&logo=linux&logoColor=34D399" alt="LINUX DO Community" /></a>
 </p>
 
 <img src="./docs/demo.gif" width="840" alt="antigravity-langpack Appearance Switcher" />
