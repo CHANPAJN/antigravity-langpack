@@ -1,7 +1,7 @@
 {
   "name": "antigravity-langpack",
-  "version": "1.9.0",
-  "description": "Zero-binary, zero-dependency multi-language UI pack (15 locales x 3,003 entries, full Marketplace, slash commands, Swarm, Settings & on-demand context menu coverage) for Google Antigravity (Stable & Insiders), Antigravity IDE, and the official VS Code extension on Windows, macOS & Linux.",
+  "version": "1.10.0",
+  "description": "Zero-binary, zero-dependency multi-language UI pack (15 locales x 3,260 entries, full official Gemini API key, permissions, Banked Resets, Marketplace, slash commands, Swarm, Settings & on-demand context menu coverage) for Google Antigravity (Stable & Insiders), Antigravity IDE, and the official VS Code extension on Windows, macOS & Linux.",
   "type": "module",
   "license": "MIT",
   "engines": {

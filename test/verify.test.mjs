@@ -1734,3 +1734,277 @@ test('Custom dictionary overrides/exemptions, Slavic/European pluralization, con
   assert.equal(deFiles1.nodeValue, '1 Datei geändert');
   assert.equal(deFiles3.nodeValue, '3 Dateien geändert');
 });
+
+test('v1.10.0 official Gemini API key, Stable 2.39.0 permission cards, banked resets & Insiders 20261210 dynamic patterns work end-to-end', () => {
+  // 1. Verify bundled zh-CN dictionary includes core v1.10.0 UI strings
+  const zhSpec = getLocaleSpec('zh-CN');
+  const zhDict = loadMergedDictionary('zh-CN').merged;
+  for (const key of [
+    'Allow write access to this path?',
+    'Yes, allow this time',
+    '(tell the agent what to do instead)',
+    'Run commands in sandbox; ask before sensitive operations.',
+    'From settings',
+    'Gemini API key',
+    'Manage API Key',
+    'Using your Gemini API key',
+    'Banked Resets',
+    'Voice dictation error'
+  ]) {
+    assert.equal(typeof zhDict[key], 'string', `zh-CN dictionary missing v1.10.0 key: ${key}`);
+    assert.ok(zhDict[key].length > 0, `zh-CN dictionary empty v1.10.0 value: ${key}`);
+  }
+
+  // 2. Injector VM verification for API key templates, permission card <strong> splits, control locks & banked resets
+  const vm = { runInNewContext: (code, ctx) => new Function('with(this) { ' + code + ' }').call(ctx) };
+  const injectorSrc = fs.readFileSync(path.join(PROJECT_ROOT, 'src', 'injector.js'), 'utf8');
+  class MockObserver {
+    observe() {}
+    disconnect() {}
+  }
+
+  const mkEl = (tag, attrs = {}, parent = null) => {
+    const attrMap = new Map(Object.entries(attrs));
+    const el = {
+      nodeType: 1,
+      tagName: tag.toUpperCase(),
+      isConnected: true,
+      parentElement: parent,
+      childNodes: [],
+      children: [],
+      get childElementCount() {
+        return this.children.length;
+      },
+      get textContent() {
+        return this.childNodes.map((c) => (c.nodeType === 3 ? c.nodeValue : c.textContent)).join('');
+      },
+      getAttribute: (k) => (attrMap.has(k) ? attrMap.get(k) : null),
+      setAttribute: (k, v) => attrMap.set(k, String(v)),
+      removeAttribute: (k) => attrMap.delete(k),
+      querySelectorAll: () => [],
+      closest(sel) {
+        let cur = this;
+        while (cur) {
+          if (sel.includes('contenteditable="true"') && cur.getAttribute('contenteditable') === 'true') return cur;
+          if (sel.includes('data-agi18n-ignore="true"') && cur.getAttribute('data-agi18n-ignore') === 'true') return cur;
+          if (sel.includes('button') && cur.tagName === 'BUTTON') return cur;
+          if (/(?:^|,)\s*label(?:\s*,|$)/.test(sel) && cur.tagName === 'LABEL') return cur;
+          if (sel.includes('[data-testid="ask-question-option-text"]') && cur.getAttribute('data-testid') === 'ask-question-option-text') {
+            return cur;
+          }
+          if (sel.includes('[data-testid="banked-resets-count"]') && cur.getAttribute('data-testid') === 'banked-resets-count') {
+            return cur;
+          }
+          cur = cur.parentElement;
+        }
+        return null;
+      }
+    };
+    if (parent) {
+      parent.childNodes.push(el);
+      parent.children.push(el);
+    }
+    return el;
+  };
+  const mkText = (val, parent) => {
+    const tn = { nodeType: 3, nodeValue: val, isConnected: true, parentElement: parent };
+    parent.childNodes.push(tn);
+    return tn;
+  };
+
+  const fakeBody = mkEl('body');
+
+  // Official API key dynamic patterns + Relaunch/Reset control scope locks
+  const relaunchNotice = mkText('Changes take effect after relaunching Antigravity.', mkEl('span', {}, fakeBody));
+  const relaunchFail = mkText('Failed to relaunch Antigravity Insiders. Please relaunch manually.', mkEl('span', {}, fakeBody));
+  const savedKeyTxt = mkText('Saved Gemini API key ending in Ab12', mkEl('span', {}, fakeBody));
+  const relaunchBtnTxt = mkText('Relaunch', mkEl('button', {}, fakeBody));
+  const relaunchPlainTxt = mkText('Relaunch', mkEl('div', {}, fakeBody));
+  const resetBtnTxt = mkText('Reset', mkEl('button', {}, fakeBody));
+  const resetPlainTxt = mkText('Reset', mkEl('div', {}, fakeBody));
+
+  // Permission card: screenshot 1 & 2 static + write-in textarea + No scope lock + <strong> split options
+  const permHeader = mkText('Allow write access to this path?', mkEl('div', {}, fakeBody));
+  const permYesOnce = mkText('Yes, allow this time', mkEl('div', { 'data-testid': 'ask-question-option-text' }, fakeBody));
+  const writeinLabel = mkEl('label', {}, fakeBody);
+  const noInLabelTxt = mkText('No', mkEl('span', {}, writeinLabel));
+  const writeinTextarea = mkEl('textarea', {
+    'data-testid': 'ask-question-writein',
+    placeholder: '(tell the agent what to do instead)'
+  }, writeinLabel);
+  const noPlainTxt = mkText('No', mkEl('div', {}, fakeBody));
+
+  const splitOpt1 = mkEl('div', { 'data-testid': 'ask-question-option-text' }, fakeBody);
+  mkText("Yes, and always allow '", splitOpt1);
+  mkText('foo.py', mkEl('strong', {}, splitOpt1));
+  mkText("' in this conversation", splitOpt1);
+
+  const splitOpt2 = mkEl('div', { 'data-testid': 'ask-question-option-text' }, fakeBody);
+  mkText('Yes, allow ', splitOpt2);
+  mkText('example.com', mkEl('strong', {}, splitOpt2));
+  mkText(' in this conversation', splitOpt2);
+
+  const permMenuDesc = mkText('Run commands in sandbox; ask before sensitive operations.', mkEl('div', {}, fakeBody));
+  const fromSettingsTxt = mkText('From settings', mkEl('span', {}, fakeBody));
+  const fromWorkflowTxt = mkText('From workflow: deploy-prod', mkEl('span', {}, fakeBody));
+  const yourSurfaceTxt = mkText('Your This Computer setting', mkEl('span', {}, fakeBody));
+  const yourDynSurfaceTxt = mkText('Your Dev Container setting', mkEl('span', {}, fakeBody));
+  const reqPermTxt = mkText('Requesting permission to run (unsandboxed) npm test', mkEl('span', {}, fakeBody));
+
+  // Banked Resets & Insiders 20261210 dynamic patterns
+  const redeemedTxt = mkText('Redeemed Weekly Reset! Gemini 4 Pro is back to 100%.', mkEl('span', {}, fakeBody));
+  const expiresTxt = mkText('Monthly Reset · Expires Jan 5 (3d left)', mkEl('span', {}, fakeBody));
+  const bankedCountBox = mkEl('div', { 'data-testid': 'banked-resets-count' }, fakeBody);
+  mkText('3', mkEl('span', {}, bankedCountBox));
+  const bankedAvailTxt = mkText('available', mkEl('span', {}, bankedCountBox));
+  const plainAvailTxt = mkText('available', mkEl('span', {}, fakeBody));
+  const updateHostTxt = mkText('Update Antigravity on my-server', mkEl('span', {}, fakeBody));
+  const skipCountTxt = mkText('Skip (3)', mkEl('button', {}, fakeBody));
+  const showAllCountTxt = mkText('Show all (12)', mkEl('button', {}, fakeBody));
+
+  const walkNodes = (root, out = []) => {
+    for (const c of root.childNodes || []) {
+      out.push(c);
+      if (c.nodeType === 1) walkNodes(c, out);
+    }
+    return out;
+  };
+
+  const sandbox = {
+    window: null,
+    document: {
+      hidden: false,
+      title: 'Antigravity',
+      body: fakeBody,
+      head: fakeBody,
+      getElementById: () => null,
+      querySelectorAll: () => [],
+      createTreeWalker: (root, what, filter) => {
+        const list = walkNodes(root);
+        let idx = 0;
+        const skipSubtrees = new Set();
+        const hasRejectedAncestor = (n) => {
+          let p = n.parentElement;
+          while (p && p !== root) {
+            if (skipSubtrees.has(p)) return true;
+            p = p.parentElement;
+          }
+          return false;
+        };
+        return {
+          currentNode: null,
+          nextNode() {
+            while (idx < list.length) {
+              const cand = list[idx++];
+              if (hasRejectedAncestor(cand)) continue;
+              if (cand.nodeType === 1 && !(what & 1)) continue;
+              if (cand.nodeType === 3 && !(what & 4)) continue;
+              const verdict = filter?.acceptNode ? filter.acceptNode(cand) : 1;
+              if (verdict === 2 && cand.nodeType === 1) {
+                skipSubtrees.add(cand);
+                continue;
+              }
+              if (verdict === 1) {
+                this.currentNode = cand;
+                return cand;
+              }
+            }
+            return null;
+          }
+        };
+      },
+      addEventListener() {},
+      removeEventListener() {}
+    },
+    NodeFilter: { SHOW_TEXT: 4, SHOW_ELEMENT: 1, FILTER_ACCEPT: 1, FILTER_REJECT: 2, FILTER_SKIP: 3 },
+    MutationObserver: MockObserver,
+    WeakMap,
+    Set,
+    Map,
+    requestAnimationFrame: (fn) => {
+      fn();
+      return 0;
+    },
+    cancelAnimationFrame: () => {},
+    setTimeout: () => 1,
+    clearTimeout: () => {}
+  };
+  sandbox.window = sandbox;
+  sandbox.window.top = sandbox.window;
+  sandbox.window.location = { protocol: 'https:', href: 'https://127.0.0.1:65119/' };
+
+  vm.runInNewContext(injectorSrc, sandbox);
+
+  // Boot zh-CN
+  sandbox.window.__AGI18N_BOOT__({
+    buildId: 'agi18n-zh-v110',
+    locale: 'zh-CN',
+    enabled: true,
+    customExemptions: [],
+    localeOptions: LOCALE_MENU_OPTIONS,
+    contextOverrides: zhSpec.contextOverrides,
+    patterns: zhSpec.patterns,
+    dict: zhDict
+  });
+
+  assert.equal(relaunchNotice.nodeValue, '重启 Antigravity 后生效。');
+  assert.equal(relaunchFail.nodeValue, '重启 Antigravity Insiders 失败，请手动重启。');
+  assert.equal(savedKeyTxt.nodeValue, '已保存尾号为 Ab12 的 Gemini API 密钥');
+  assert.equal(relaunchBtnTxt.nodeValue, zhDict.Relaunch);
+  assert.equal(relaunchPlainTxt.nodeValue, 'Relaunch');
+  assert.equal(resetBtnTxt.nodeValue, zhDict.Reset);
+  assert.equal(resetPlainTxt.nodeValue, 'Reset');
+
+  assert.equal(permHeader.nodeValue, zhDict['Allow write access to this path?']);
+  assert.equal(permYesOnce.nodeValue, zhDict['Yes, allow this time']);
+  assert.equal(noInLabelTxt.nodeValue, zhDict.No);
+  assert.equal(noPlainTxt.nodeValue, 'No');
+  assert.equal(writeinTextarea.getAttribute('placeholder'), zhDict['(tell the agent what to do instead)']);
+  assert.equal(splitOpt1.textContent, '是，且在本对话中始终允许「foo.py」');
+  assert.equal(splitOpt2.textContent, '是，在本对话中允许 example.com');
+  assert.equal(permMenuDesc.nodeValue, zhDict['Run commands in sandbox; ask before sensitive operations.']);
+  assert.equal(fromSettingsTxt.nodeValue, zhDict['From settings']);
+  assert.equal(fromWorkflowTxt.nodeValue, '来自工作流：deploy-prod');
+  assert.equal(yourSurfaceTxt.nodeValue, zhDict['Your This Computer setting']);
+  assert.equal(yourDynSurfaceTxt.nodeValue, '你的Dev Container设置');
+  assert.equal(reqPermTxt.nodeValue, '请求权限：在沙箱外运行 npm test');
+
+  assert.equal(redeemedTxt.nodeValue, '已兑换 Weekly Reset！Gemini 4 Pro 额度已恢复至 100%。');
+  assert.equal(expiresTxt.nodeValue, 'Monthly Reset · Jan 5 过期（剩余 3 天）');
+  assert.equal(bankedAvailTxt.nodeValue, '次可用');
+  assert.equal(plainAvailTxt.nodeValue, 'available');
+  assert.equal(updateHostTxt.nodeValue, '在 my-server 上更新 Antigravity');
+  assert.equal(skipCountTxt.nodeValue, '跳过 (3)');
+  assert.equal(showAllCountTxt.nodeValue, '显示全部 (12)');
+
+  // Hot-switch to ja: verify <strong> split permission options re-translate cleanly from original English without stale state
+  const jaSpec = getLocaleSpec('ja');
+  const jaDict = loadMergedDictionary('ja').merged;
+  sandbox.window.__AGI18N_BOOT__({
+    buildId: 'agi18n-ja-v110',
+    locale: 'ja',
+    enabled: true,
+    localeOptions: LOCALE_MENU_OPTIONS,
+    contextOverrides: jaSpec.contextOverrides,
+    patterns: jaSpec.patterns,
+    dict: jaDict
+  });
+  assert.equal(splitOpt1.textContent, 'はい、この会話で常に許可「foo.py」');
+  assert.equal(splitOpt2.textContent, 'はい、この会話で許可: example.com');
+  assert.equal(bankedAvailTxt.nodeValue, '回利用可能');
+
+  // Hot-switch to ru: verify Latin/Cyrillic inline space preservation across <strong> split nodes
+  const ruSpec = getLocaleSpec('ru');
+  const ruDict = loadMergedDictionary('ru').merged;
+  sandbox.window.__AGI18N_BOOT__({
+    buildId: 'agi18n-ru-v110',
+    locale: 'ru',
+    enabled: true,
+    localeOptions: LOCALE_MENU_OPTIONS,
+    contextOverrides: ruSpec.contextOverrides,
+    patterns: ruSpec.patterns,
+    dict: ruDict
+  });
+  assert.equal(splitOpt1.textContent, 'Да, и всегда разрешать «foo.py» в этом диалоге');
+  assert.equal(splitOpt2.textContent, 'Да, разрешить example.com в этом диалоге');
+});

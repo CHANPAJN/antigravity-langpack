@@ -7,7 +7,7 @@
   <b>Stable</b>은 물론 수시로 자동 업데이트되는 <b>Insiders</b>에서도 재패치 없이 한국어 UI가 그대로 유지됩니다 — <code>app.asar</code> 무개조 · macOS 공식 서명 유지.
 </p>
 
-**Google Antigravity**, **Antigravity IDE** 및 **공식 VS Code 확장(`Google.google-antigravity`)** 순수 텍스트 네이티브 한글화·다국어 언어팩(**15개 오프라인 사전 × 각 3,003개 항목**). IDE 호스트 언어팩 자동 동기화와 기본 언어팩이 지원하지 않는 **우측 Agent 패널 · Antigravity Settings · 마켓플레이스 · 슬래시 명령어 설명 · Swarm 보드 · 컨텍스트 메뉴 · 인라인 버튼** 실시간 번역을 동시에 처리합니다.
+**Google Antigravity**, **Antigravity IDE** 및 **공식 VS Code 확장(`Google.google-antigravity`)** 순수 텍스트 네이티브 한글화·다국어 언어팩(**15개 오프라인 사전 × 각 3,260개 항목**). IDE 호스트 언어팩 자동 동기화와 기본 언어팩이 지원하지 않는 **우측 Agent 패널 · Antigravity Settings · 마켓플레이스 · 슬래시 명령어 설명 · Swarm 보드 · 컨텍스트 메뉴 · 인라인 버튼** 실시간 번역을 동시에 처리합니다.
 
 <p>
   <a href="../README.md">English</a> ·
@@ -22,7 +22,7 @@
   <a href="#아키텍처-및-프라이버시"><img src="./assets/badge-updates.svg" alt="앱 업데이트 후에도 번역 유지" /></a>
   <img src="https://raw.githubusercontent.com/CHANPAJN/antigravity-langpack/main/docs/assets/badge-antigravity.svg?v=2.3x" alt="Antigravity 2.3X · IDE · VS Code" />
   <img src="./assets/badge-vscode.svg" alt="VS Code 공식 확장 지원" />
-  <a href="#install-history"><img src="https://raw.githubusercontent.com/CHANPAJN/antigravity-langpack/main/docs/assets/badge-clones.svg?v=5513" alt="누적 고유 클론 수" /></a>
+  <a href="#install-history"><img src="https://raw.githubusercontent.com/CHANPAJN/antigravity-langpack/main/docs/assets/badge-clones.svg?v=6724" alt="누적 고유 클론 수" /></a>
   <a href="../LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue?style=flat-square" alt="MIT License" /></a>
 </p>
 
@@ -116,7 +116,7 @@ node cli.mjs uninstall       # 제거 및 원본 영어 UI 즉시 복원 (~/.ant
 
 <a id="install-history"></a>
 <p align="center">
-  <img src="https://raw.githubusercontent.com/CHANPAJN/antigravity-langpack/main/docs/assets/clone-history.svg?v=5513" width="880" alt="누적 고유 Git 클론 추이" />
+  <img src="https://raw.githubusercontent.com/CHANPAJN/antigravity-langpack/main/docs/assets/clone-history.svg?v=6724" width="880" alt="누적 고유 Git 클론 추이" />
 </p>
 
 ## 라이선스

@@ -7,7 +7,7 @@
   无论是正式版升级还是高频日更的 <b>Insiders</b> 自动更新，界面汉化始终自动生效——无需每次更新后重打补丁，不改 <code>app.asar</code>，完整保留 macOS 官方公证签名。
 </p>
 
-覆盖 **Google Antigravity（Stable &amp; Insiders）**、**Antigravity IDE** 与 **VS Code 官方插件版（`Google.google-antigravity`）** 的纯文本原生多语言包（**内置 15 套离线词库 × 3,003 条**），自动同步 IDE 外壳语言包，并将官方语言包覆盖不到的**右侧 Agent 面板、Antigravity Settings 专属设置页、插件市场、斜杠命令与内置技能说明、Swarm 协作看板、系统通知卡片、上下文菜单与行内按钮**实时本地化。
+覆盖 **Google Antigravity（Stable &amp; Insiders）**、**Antigravity IDE** 与 **VS Code 官方插件版（`Google.google-antigravity`）** 的纯文本原生多语言包（**内置 15 套离线词库 × 3,260 条**），自动同步 IDE 外壳语言包，并将官方语言包覆盖不到的**右侧 Agent 面板、Antigravity Settings 专属设置页、插件市场、斜杠命令与内置技能说明、Swarm 协作看板、系统通知卡片、上下文菜单与行内按钮**实时本地化。
 
 <p>
   <a href="../README.md">English</a> ·
@@ -22,7 +22,7 @@
   <a href="#架构与透明边界"><img src="./assets/badge-updates.svg" alt="客户端升级永不掉翻译" /></a>
   <img src="https://raw.githubusercontent.com/CHANPAJN/antigravity-langpack/main/docs/assets/badge-antigravity.svg?v=2.3x" alt="兼容 Antigravity 2.3X、IDE 与 VS Code" />
   <img src="./assets/badge-vscode.svg" alt="支持 VS Code 官方插件版" />
-  <a href="#install-history"><img src="https://raw.githubusercontent.com/CHANPAJN/antigravity-langpack/main/docs/assets/badge-clones.svg?v=5513" alt="累计独立克隆" /></a>
+  <a href="#install-history"><img src="https://raw.githubusercontent.com/CHANPAJN/antigravity-langpack/main/docs/assets/badge-clones.svg?v=6724" alt="累计独立克隆" /></a>
   <a href="../LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue?style=flat-square" alt="MIT License" /></a>
 </p>
 
@@ -219,7 +219,7 @@ rules:
 
 </details>
 
-## 预置词库（15 套 × 3,003 条，覆盖设置全子项、斜杠命令与内置技能说明、插件市场与 Swarm 看板）
+## 预置词库（15 套 × 3,260 条，覆盖设置全子项、斜杠命令与内置技能说明、插件市场与 Swarm 看板）
 
 `zh-CN` 简体中文 · `zh-SG` 简体中文（英文术语） · `zh-TW` 繁體中文 · `ja` 日本語 · `ko` 한국어 · `ru` Русский · `vi` Tiếng Việt · `hi` हिन्दी · `id` Bahasa Indonesia · `th` ภาษาไทย · `es` Español · `fr` Français · `de` Deutsch · `pt` Português · `it` Italiano
 
@@ -227,7 +227,7 @@ rules:
 
 <a id="install-history"></a>
 <p align="center">
-  <img src="https://raw.githubusercontent.com/CHANPAJN/antigravity-langpack/main/docs/assets/clone-history.svg?v=5513" width="880" alt="累计独立克隆增长趋势图" />
+  <img src="https://raw.githubusercontent.com/CHANPAJN/antigravity-langpack/main/docs/assets/clone-history.svg?v=6724" width="880" alt="累计独立克隆增长趋势图" />
 </p>
 
 ## 许可协议

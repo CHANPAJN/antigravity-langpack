@@ -129,7 +129,10 @@
     'Decline',
     'Folders',
     'Themes',
-    'Standalone'
+    'Standalone',
+    'No',
+    'Reset',
+    'Relaunch'
   ]);
 
   const PROTECTED_ARIA_LABELS = new Set(['Cancel']);
@@ -656,6 +659,60 @@
       }
     }
 
+    if (pat.changesTakeEffectRelaunch && (m = trimmed.match(/^Changes take effect after relaunching\s+(.+?)\.?$/i))) {
+      return fillTpl(pat.changesTakeEffectRelaunch, { 0: m[1].trim() });
+    }
+    if (pat.failedToRelaunch && (m = trimmed.match(/^Failed to relaunch\s+(.+?)\.\s*Please relaunch manually\.?$/i))) {
+      return fillTpl(pat.failedToRelaunch, { 0: m[1].trim() });
+    }
+    if (pat.savedApiKeyEndingIn && (m = trimmed.match(/^Saved Gemini API key ending in\s+(.+)$/i))) {
+      return fillTpl(pat.savedApiKeyEndingIn, { 0: m[1].trim() });
+    }
+    if (pat.saveRuleAlwaysAllow && (m = trimmed.match(/^Save rule to always allow\s+(.+?)\?$/i))) {
+      return fillTpl(pat.saveRuleAlwaysAllow, { 0: m[1].trim() });
+    }
+    if (
+      pat.requestingPermTo &&
+      (m = trimmed.match(
+        /^Requesting permission to (read|write|run \(unsandboxed\)|run|use|download from|access|grant administrator access for)\s+(.+)$/i
+      ))
+    ) {
+      const actKey = m[1].toLowerCase();
+      const actLabel = (pat.permActions && pat.permActions[actKey]) || m[1];
+      return fillTpl(pat.requestingPermTo, { action: actLabel, 0: m[2].trim() });
+    }
+    if (pat.fromWorkflow && (m = trimmed.match(/^From workflow:\s*(.+)$/i))) {
+      return fillTpl(pat.fromWorkflow, { 0: m[1].trim() });
+    }
+    if (pat.fromWorkflow && (m = trimmed.match(/^From workflow\s*\((.+)\)$/i))) {
+      return fillTpl(pat.fromWorkflow, { 0: m[1].trim() });
+    }
+    if (pat.yourSurfaceSetting && (m = trimmed.match(/^Your\s+(.+?)\s+setting$/i))) {
+      return fillTpl(pat.yourSurfaceSetting, { 0: lookupTerm(m[1]) });
+    }
+    if (
+      pat.bankedResetRedeemed &&
+      (m = trimmed.match(/^Redeemed\s+(.+?)!\s+(.+?)\s+(?:is|are)\s+back to 100%\.?$/i))
+    ) {
+      return fillTpl(pat.bankedResetRedeemed, { 0: m[1].trim(), 1: lookupTerm(m[2]) });
+    }
+    if (pat.bankedResetExpires && (m = trimmed.match(/^(.+?)\s*·\s*Expires\s+(.+?)\s*\((.+?)\s+left\)$/i))) {
+      return fillTpl(pat.bankedResetExpires, {
+        0: lookupTerm(m[1]),
+        1: m[2].trim(),
+        2: formatDurationLocalized(m[3].trim(), pat)
+      });
+    }
+    if (pat.updateAppOnHost && (m = trimmed.match(/^Update Antigravity on\s+(.+)$/i))) {
+      return fillTpl(pat.updateAppOnHost, { 0: m[1].trim() });
+    }
+    if (pat.skipCount && (m = trimmed.match(/^Skip\s*\((\d+)\)$/i))) {
+      return fillTpl(pat.skipCount, { 0: m[1] });
+    }
+    if (pat.showAllCount && (m = trimmed.match(/^Show all\s*\((\d+)\)$/i))) {
+      return fillTpl(pat.showAllCount, { 0: m[1] });
+    }
+
     if (/^(?:Explored|Edited|Ran)\b/i.test(trimmed)) {
       const parts = trimmed.split(/,\s*/);
       const mapped = [];
@@ -672,7 +729,7 @@
     return null;
   }
 
-  function resolveContextOverride(trimmed, el, dictVal, ctxCfg) {
+  function resolveContextOverride(trimmed, el, dictVal, ctxCfg, pat, origParentText) {
     if (!el || typeof el.closest !== 'function' || !ctxCfg) return dictVal;
     if (trimmed === 'Plan' && el.closest('[role="dialog"]') && ctxCfg.dialogPlan) {
       return ctxCfg.dialogPlan;
@@ -705,9 +762,47 @@
       return ctxCfg.contextFree;
     }
     if (trimmed === 'Add' && ctxCfg.aiStudioLeadAdd !== undefined && el.childElementCount > 0) {
-      if (/Google AI Studio/i.test(el.textContent || '')) {
+      if (/Google AI Studio/i.test(origParentText || el.textContent || '')) {
         return ctxCfg.aiStudioLeadAdd;
       }
+    }
+    if (trimmed === 'available' && pat && pat.bankedResetAvailable && el.closest('[data-testid="banked-resets-count"]')) {
+      return pat.bankedResetAvailable;
+    }
+    if (
+      pat &&
+      pat.permSplit &&
+      el.childElementCount > 0 &&
+      el.closest('[data-testid="ask-question-option-text"], [data-testid="ask-question-option-hover-card"]')
+    ) {
+      const fullOrig = origParentText || el.textContent || '';
+      const ps = pat.permSplit;
+      if (trimmed === 'Yes, allow downloads from') {
+        if (/in this conversation$/i.test(fullOrig.trim()) && ps.allowDownloadsConvPrefix) return ps.allowDownloadsConvPrefix;
+        if (ps.allowDownloadsRunPrefix) return ps.allowDownloadsRunPrefix;
+      }
+      if (trimmed === 'Yes, always allow downloads from' && ps.alwaysAllowDownloadsPrefix) {
+        return ps.alwaysAllowDownloadsPrefix;
+      }
+      if (trimmed === 'Yes, allow' && /in this conversation$/i.test(fullOrig.trim()) && ps.allowConvPrefix) {
+        return ps.allowConvPrefix;
+      }
+      if (trimmed === 'Yes, always allow' && ps.alwaysAllowPrefix) {
+        return ps.alwaysAllowPrefix;
+      }
+      if (trimmed === "Yes, and always allow '") {
+        if (/in this conversation$/i.test(fullOrig.trim()) && ps.andAlwaysAllowConvPrefix) return ps.andAlwaysAllowConvPrefix;
+        if (ps.andAlwaysAllowPrefix) return ps.andAlwaysAllowPrefix;
+      }
+      if (trimmed === "Yes, save rule for '") {
+        if (/globally$/i.test(fullOrig.trim()) && ps.saveRuleGlobalPrefix) return ps.saveRuleGlobalPrefix;
+        if (ps.saveRuleConvPrefix) return ps.saveRuleConvPrefix;
+      }
+      if (trimmed === "' in this conversation" && ps.quoteConvSuffix !== undefined) return ps.quoteConvSuffix;
+      if (trimmed === "' globally" && ps.quoteGlobalSuffix !== undefined) return ps.quoteGlobalSuffix;
+      if (trimmed === "'" && ps.quoteEndSuffix !== undefined) return ps.quoteEndSuffix;
+      if (trimmed === 'for this run' && ps.forThisRunSuffix !== undefined) return ps.forThisRunSuffix;
+      if (trimmed === 'in this conversation' && ps.inThisConvSuffix !== undefined) return ps.inThisConvSuffix;
     }
     return dictVal;
   }
@@ -1225,6 +1320,21 @@
       return res;
     }
 
+    function readElementOriginalText(el) {
+      if (!el || !el.childNodes) return '';
+      let out = '';
+      for (let i = 0; i < el.childNodes.length; i++) {
+        const c = el.childNodes[i];
+        if (c.nodeType === 3) {
+          const rec = textOrigMap.get(c);
+          out += rec && rec.translated === c.nodeValue ? rec.original : c.nodeValue || '';
+        } else {
+          out += c.textContent || '';
+        }
+      }
+      return out;
+    }
+
     function translateRawString(raw, contextEl) {
       if (!raw) return null;
       const trimmed = raw.trim();
@@ -1246,7 +1356,9 @@
       if (typeof baseLookup !== 'string' && trimmed.includes(' ') && trimmed.length >= 4 && trimmed.length <= 80) {
         baseLookup = lowerMultiWordDict[trimmed.toLowerCase()];
       }
-      let hit = resolveContextOverride(trimmed, contextEl, baseLookup, ctxOverrides);
+      const origParentText =
+        contextEl && contextEl.childElementCount > 0 ? readElementOriginalText(contextEl) : '';
+      let hit = resolveContextOverride(trimmed, contextEl, baseLookup, ctxOverrides, patterns, origParentText);
       if (typeof hit !== 'string' && trimmed.endsWith('.')) {
         const withoutDot = trimmed.slice(0, -1);
         const base = dict[withoutDot] || (withoutDot.includes(' ') ? lowerMultiWordDict[withoutDot.toLowerCase()] : undefined);
@@ -1278,8 +1390,8 @@
 
     function processTextNode(node) {
       const cur = node.nodeValue;
-      if (!cur) return;
       const rec = textOrigMap.get(node);
+      if (!cur && !rec) return;
       if (rec && rec.translated === cur && rec.buildId === buildId) return;
 
       const sourceRaw = rec && rec.translated === cur ? rec.original : cur;
