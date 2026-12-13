@@ -2008,3 +2008,192 @@ test('v1.10.0 official Gemini API key, Stable 2.39.0 permission cards, banked re
   assert.equal(splitOpt1.textContent, 'Да, и всегда разрешать «foo.py» в этом диалоге');
   assert.equal(splitOpt2.textContent, 'Да, разрешить example.com в этом диалоге');
 });
+
+test('v1.11.0 Antigravity 2.40.0 & Insiders 20261212 UI strings, dynamic patterns, scope locks & 2.4X badge work end-to-end', () => {
+  const badgeSvg = fs.readFileSync(path.join(PROJECT_ROOT, 'docs', 'assets', 'badge-antigravity.svg'), 'utf8');
+  assert.ok(badgeSvg.includes('2.4X · IDE · VS Code'), 'Homepage badge SVG must advertise 2.4X');
+
+  const zhSpec = getLocaleSpec('zh-CN');
+  const zhDict = loadMergedDictionary('zh-CN').merged;
+  for (const key of [
+    'Out of quota',
+    'About thinking effort',
+    'Banked resets vault',
+    'Workspace Browser',
+    'Shared control',
+    'Shared team agent',
+    'Ask a side question',
+    'Mute Tab',
+    'Unmute Tab',
+    'Insert emoji',
+    'Signed in with Google'
+  ]) {
+    assert.equal(typeof zhDict[key], 'string', `zh-CN dictionary missing v1.11.0 key: ${key}`);
+    assert.ok(zhDict[key].length > 0, `zh-CN dictionary empty v1.11.0 value: ${key}`);
+  }
+
+  const vm = { runInNewContext: (code, ctx) => new Function('with(this) { ' + code + ' }').call(ctx) };
+  const injectorSrc = fs.readFileSync(path.join(PROJECT_ROOT, 'src', 'injector.js'), 'utf8');
+  class MockObserver {
+    observe() {}
+    disconnect() {}
+  }
+
+  const mkEl = (tag, attrs = {}, parent = null) => {
+    const attrMap = new Map(Object.entries(attrs));
+    const el = {
+      nodeType: 1,
+      tagName: tag.toUpperCase(),
+      isConnected: true,
+      parentElement: parent,
+      childNodes: [],
+      children: [],
+      get childElementCount() {
+        return this.children.length;
+      },
+      get textContent() {
+        return this.childNodes.map((c) => (c.nodeType === 3 ? c.nodeValue : c.textContent)).join('');
+      },
+      getAttribute: (k) => (attrMap.has(k) ? attrMap.get(k) : null),
+      setAttribute: (k, v) => attrMap.set(k, String(v)),
+      removeAttribute: (k) => attrMap.delete(k),
+      querySelectorAll: () => [],
+      closest(sel) {
+        let cur = this;
+        while (cur) {
+          if (sel.includes('button') && cur.tagName === 'BUTTON') return cur;
+          cur = cur.parentElement;
+        }
+        return null;
+      }
+    };
+    if (parent) {
+      parent.childNodes.push(el);
+      parent.children.push(el);
+    }
+    return el;
+  };
+  const mkText = (val, parent) => {
+    const tn = { nodeType: 3, nodeValue: val, isConnected: true, parentElement: parent };
+    parent.childNodes.push(tn);
+    return tn;
+  };
+
+  const fakeBody = mkEl('body');
+  const quotaResetTxt = mkText('Out of quota · resets in 4h 30m', mkEl('span', {}, fakeBody));
+  const modelsForTxt = mkText('Models for Planning', mkEl('span', {}, fakeBody));
+  const thinkingForTxt = mkText('Thinking effort for Fast', mkEl('span', {}, fakeBody));
+  const invitesTxt = mkText('3 invites', mkEl('span', {}, fakeBody));
+  const invitedByTxt = mkText('Invited by @alice', mkEl('span', {}, fakeBody));
+  const moveConvTxt = mkText('Move this conversation to "Core App"?', mkEl('span', {}, fakeBody));
+  const whereRunsTxt = mkText('Where the agent runs, current: This Computer', mkEl('span', {}, fakeBody));
+  const sortActiveTxt = mkText('Sort and filter conversations (2 active)', mkEl('span', {}, fakeBody));
+  const subagentsTxt = mkText('3 subagents', mkEl('span', {}, fakeBody));
+  const startedSubTxt = mkText('Started 3 subagents', mkEl('span', {}, fakeBody));
+  const stepsDoneTxt = mkText('2 of 5 steps done', mkEl('span', {}, fakeBody));
+  const muteBtnTxt = mkText('Mute', mkEl('button', {}, fakeBody));
+  const mutePlainTxt = mkText('Mute', mkEl('div', {}, fakeBody));
+  const rewindBtnTxt = mkText('Rewind', mkEl('button', {}, fakeBody));
+  const rewindPlainTxt = mkText('Rewind', mkEl('div', {}, fakeBody));
+
+  const walkNodes = (root, out = []) => {
+    for (const c of root.childNodes || []) {
+      out.push(c);
+      if (c.nodeType === 1) walkNodes(c, out);
+    }
+    return out;
+  };
+
+  const sandbox = {
+    window: null,
+    document: {
+      hidden: false,
+      title: 'Antigravity',
+      body: fakeBody,
+      head: fakeBody,
+      getElementById: () => null,
+      querySelectorAll: () => [],
+      createTreeWalker: (root, what, filter) => {
+        const list = walkNodes(root);
+        let idx = 0;
+        return {
+          currentNode: null,
+          nextNode() {
+            while (idx < list.length) {
+              const cand = list[idx++];
+              if (cand.nodeType === 1 && !(what & 1)) continue;
+              if (cand.nodeType === 3 && !(what & 4)) continue;
+              const verdict = filter?.acceptNode ? filter.acceptNode(cand) : 1;
+              if (verdict === 1) {
+                this.currentNode = cand;
+                return cand;
+              }
+            }
+            return null;
+          }
+        };
+      },
+      addEventListener() {},
+      removeEventListener() {}
+    },
+    NodeFilter: { SHOW_TEXT: 4, SHOW_ELEMENT: 1, FILTER_ACCEPT: 1, FILTER_REJECT: 2, FILTER_SKIP: 3 },
+    MutationObserver: MockObserver,
+    WeakMap,
+    Set,
+    Map,
+    requestAnimationFrame: (fn) => {
+      fn();
+      return 0;
+    },
+    cancelAnimationFrame: () => {},
+    setTimeout: () => 1,
+    clearTimeout: () => {}
+  };
+  sandbox.window = sandbox;
+  sandbox.window.top = sandbox.window;
+  sandbox.window.location = { protocol: 'https:', href: 'https://127.0.0.1:65119/' };
+
+  vm.runInNewContext(injectorSrc, sandbox);
+  sandbox.window.__AGI18N_BOOT__({
+    buildId: 'agi18n-zh-v111',
+    locale: 'zh-CN',
+    enabled: true,
+    customExemptions: [],
+    localeOptions: LOCALE_MENU_OPTIONS,
+    contextOverrides: zhSpec.contextOverrides,
+    patterns: zhSpec.patterns,
+    dict: zhDict
+  });
+
+  assert.equal(quotaResetTxt.nodeValue, '额度已用尽 · 4 小时 30 分钟后重置');
+  assert.equal(modelsForTxt.nodeValue, `${zhDict.Planning || 'Planning'} 模式可选模型`);
+  assert.equal(thinkingForTxt.nodeValue, `${zhDict.Fast || 'Fast'} 的思考力度`);
+  assert.equal(invitesTxt.nodeValue, '3 个邀请');
+  assert.equal(invitedByTxt.nodeValue, '由 @alice 邀请');
+  assert.equal(moveConvTxt.nodeValue, '将此对话移至「Core App」？');
+  assert.equal(whereRunsTxt.nodeValue, `智能体运行位置，当前：${zhDict['This Computer']}`);
+  assert.equal(sortActiveTxt.nodeValue, '排序和筛选对话（已启用 2 项）');
+  assert.equal(subagentsTxt.nodeValue, '3 个子智能体');
+  assert.equal(startedSubTxt.nodeValue, '已启动 3 个子智能体');
+  assert.equal(stepsDoneTxt.nodeValue, '已完成 2/5');
+  assert.equal(muteBtnTxt.nodeValue, zhDict.Mute);
+  assert.equal(mutePlainTxt.nodeValue, 'Mute');
+  assert.equal(rewindBtnTxt.nodeValue, zhDict.Rewind);
+  assert.equal(rewindPlainTxt.nodeValue, 'Rewind');
+
+  // Hot-switch to Russian to verify 3-way pluralization on v1.11.0 counters
+  const ruSpec = getLocaleSpec('ru');
+  const ruDict = loadMergedDictionary('ru').merged;
+  sandbox.window.__AGI18N_BOOT__({
+    buildId: 'agi18n-ru-v111',
+    locale: 'ru',
+    enabled: true,
+    localeOptions: LOCALE_MENU_OPTIONS,
+    contextOverrides: ruSpec.contextOverrides,
+    patterns: ruSpec.patterns,
+    dict: ruDict
+  });
+  assert.equal(invitesTxt.nodeValue, '3 приглашения');
+  assert.equal(subagentsTxt.nodeValue, '3 субагента');
+  assert.equal(startedSubTxt.nodeValue, 'Запущено 3 субагента');
+});

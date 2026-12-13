@@ -132,7 +132,11 @@
     'Standalone',
     'No',
     'Reset',
-    'Relaunch'
+    'Relaunch',
+    'Mute',
+    'Unmute',
+    'Reorder',
+    'Rewind'
   ]);
 
   const PROTECTED_ARIA_LABELS = new Set(['Cancel']);
@@ -585,7 +589,7 @@
     if (pat.plusMore && (m = trimmed.match(/^\+(\d+)\s+more$/i))) {
       return fillTpl(pat.plusMore, { 0: m[1] });
     }
-    if (pat.xOfYDone && (m = trimmed.match(/^(\d+)\s+of\s+(\d+)(?:\s+tasks?)?\s+done$/i))) {
+    if (pat.xOfYDone && (m = trimmed.match(/^(\d+)\s+of\s+(\d+)(?:\s+(?:tasks?|steps?))?\s+done$/i))) {
       return fillTpl(pat.xOfYDone, { 0: m[1], 1: m[2] });
     }
     if (pat.waitingOnMember && (m = trimmed.match(/^Waiting on\s+@([A-Za-z0-9_-]+)$/i))) {
@@ -711,6 +715,106 @@
     }
     if (pat.showAllCount && (m = trimmed.match(/^Show all\s*\((\d+)\)$/i))) {
       return fillTpl(pat.showAllCount, { 0: m[1] });
+    }
+    if (pat.outOfQuotaResetsIn && (m = trimmed.match(/^Out of quota\s*·\s*resets in\s+(.+)$/i))) {
+      return fillTpl(pat.outOfQuotaResetsIn, { 0: formatDurationLocalized(m[1], pat) });
+    }
+    if (pat.modelsForMode && (m = trimmed.match(/^Models for\s+(.+)$/i))) {
+      return fillTpl(pat.modelsForMode, { 0: lookupTerm(m[1]) });
+    }
+    if (pat.chooseModelForMode && (m = trimmed.match(/^Choose model for\s+(.+)$/i))) {
+      return fillTpl(pat.chooseModelForMode, { 0: lookupTerm(m[1]) });
+    }
+    if (pat.backToModesChooseModel && (m = trimmed.match(/^Back to modes,\s*choose model for\s+(.+)$/i))) {
+      return fillTpl(pat.backToModesChooseModel, { 0: lookupTerm(m[1]) });
+    }
+    if (pat.thinkingEffortFor && (m = trimmed.match(/^Thinking effort for\s+(.+)$/i))) {
+      return fillTpl(pat.thinkingEffortFor, { 0: lookupTerm(m[1]) });
+    }
+    if (pat.invitesCount && (m = trimmed.match(/^(\d+)\s+invites?$/i))) {
+      return fillTpl(pat.invitesCount, { 0: m[1] });
+    }
+    if (pat.projectInvitationsCount && (m = trimmed.match(/^(\d+)\s+project\s+invitations?$/i))) {
+      return fillTpl(pat.projectInvitationsCount, { 0: m[1] });
+    }
+    if (pat.invitedByUser && (m = trimmed.match(/^Invited by\s+@([A-Za-z0-9._-]+)$/i))) {
+      return fillTpl(pat.invitedByUser, { 0: m[1] });
+    }
+    if (pat.acceptInvitationTo && (m = trimmed.match(/^Accept invitation to\s+(.+)$/i))) {
+      return fillTpl(pat.acceptInvitationTo, { 0: m[1].trim() });
+    }
+    if (pat.declineInvitationTo && (m = trimmed.match(/^Decline invitation to\s+(.+)$/i))) {
+      return fillTpl(pat.declineInvitationTo, { 0: m[1].trim() });
+    }
+    if (pat.declinedInviteTo && (m = trimmed.match(/^Declined invite to\s+(.+)$/i))) {
+      return fillTpl(pat.declinedInviteTo, { 0: m[1].trim() });
+    }
+    if (pat.addedToSidebar && (m = trimmed.match(/^Added\s+(.+?)\s+to sidebar$/i))) {
+      return fillTpl(pat.addedToSidebar, { 0: m[1].trim() });
+    }
+    if (pat.hiddenFromSidebar && (m = trimmed.match(/^Hidden\s+(.+?)\s+from sidebar$/i))) {
+      return fillTpl(pat.hiddenFromSidebar, { 0: m[1].trim() });
+    }
+    if (pat.hideFromSidebar && (m = trimmed.match(/^Hide\s+(.+?)\s+from sidebar$/i))) {
+      return fillTpl(pat.hideFromSidebar, { 0: m[1].trim() });
+    }
+    if (pat.showInSidebar && (m = trimmed.match(/^Show\s+(.+?)\s+in sidebar$/i))) {
+      return fillTpl(pat.showInSidebar, { 0: m[1].trim() });
+    }
+    if (pat.moveConvToNamed && (m = trimmed.match(/^Move this conversation to\s+[“"](.+?)[”"]\?$/i))) {
+      return fillTpl(pat.moveConvToNamed, { 0: m[1].trim() });
+    }
+    if (pat.whereAgentRunsCurrent && (m = trimmed.match(/^Where the agent runs,\s*current:\s*(.+)$/i))) {
+      return fillTpl(pat.whereAgentRunsCurrent, { 0: lookupTerm(m[1]) });
+    }
+    if (pat.checkedOutIn && (m = trimmed.match(/^Checked out in\s+(.+)$/i))) {
+      return fillTpl(pat.checkedOutIn, { 0: m[1].trim() });
+    }
+    if (pat.sortFilterConvsActive && (m = trimmed.match(/^Sort and filter conversations\s*\((\d+)\s+active\)$/i))) {
+      return fillTpl(pat.sortFilterConvsActive, { 0: m[1] });
+    }
+    if (pat.controlsPermsForSurface && (m = trimmed.match(/^Controls permissions for\s+(.+?)\s+conversations\.?$/i))) {
+      return fillTpl(pat.controlsPermsForSurface, { 0: lookupTerm(m[1]) });
+    }
+    if (
+      pat.configureAgentLocalAndSurface &&
+      (m = trimmed.match(/^Configure what the agent can do in local and\s+(.+?)\s+conversations\.?$/i))
+    ) {
+      return fillTpl(pat.configureAgentLocalAndSurface, { 0: lookupTerm(m[1]) });
+    }
+    if (pat.blockedSlowEmbedOpenIn && (m = trimmed.match(/^Blocked or slow to embed\.\s*Open it in\s+(.+?)\s+instead\.?$/i))) {
+      return fillTpl(pat.blockedSlowEmbedOpenIn, { 0: lookupTerm(m[1]) });
+    }
+    if (
+      pat.sharedControlCalloutBody &&
+      (m = trimmed.match(
+        /^Pages load without iframe restrictions\.\s*Take control at any time to pause the agent,\s*or open a\s+(.+?)\s+tab when a site needs your personal sign-in or security key\.?$/i
+      ))
+    ) {
+      return fillTpl(pat.sharedControlCalloutBody, { 0: lookupTerm(m[1]) });
+    }
+    if (
+      pat.cantAccessMacPrivacy &&
+      (m = trimmed.match(
+        /^Can't access\s+"(.+?)"\.\s*macOS privacy settings are blocking Antigravity from this location\.\s*Allow Antigravity in System Settings > Privacy & Security > Files and Folders \(or Full Disk Access\)\.?$/i
+      ))
+    ) {
+      return fillTpl(pat.cantAccessMacPrivacy, { 0: m[1] });
+    }
+    if (pat.subagentsCount && (m = trimmed.match(/^(\d+)\s+subagents?$/i))) {
+      return fillTpl(pat.subagentsCount, { 0: m[1] });
+    }
+    if (pat.startedSubagents && (m = trimmed.match(/^Started\s+(\d+)\s+subagents?$/i))) {
+      return fillTpl(pat.startedSubagents, { 0: m[1] });
+    }
+    if (pat.startingSubagents && (m = trimmed.match(/^Starting\s+(\d+)\s+subagents?$/i))) {
+      return fillTpl(pat.startingSubagents, { 0: m[1] });
+    }
+    if (pat.waitingOnYouCount && (m = trimmed.match(/^(\d+)\s+waiting on you$/i))) {
+      return fillTpl(pat.waitingOnYouCount, { 0: m[1] });
+    }
+    if (pat.modelsSelectedCount && (m = trimmed.match(/^(\d+)\s+models?\s+selected$/i))) {
+      return fillTpl(pat.modelsSelectedCount, { 0: m[1] });
     }
 
     if (/^(?:Explored|Edited|Ran)\b/i.test(trimmed)) {
