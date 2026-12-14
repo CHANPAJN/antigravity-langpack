@@ -30,7 +30,7 @@ import {
   readDaemonPid,
   removeMacShellLaunchers,
   removeSkillLink,
-  startBackgroundDaemon,
+  startManagedOrDetachedDaemon,
   stopBackgroundDaemon,
   syncAgentLanguageRule,
   syncIdeDisplayLanguage
@@ -528,7 +528,7 @@ async function main() {
       serviceId = configureAutostart(true);
     } catch {}
     const skillPath = args.includes('--with-skill') ? installSkillLink() : '';
-    const pid = startBackgroundDaemon();
+    const pid = startManagedOrDetachedDaemon({ autostartTarget: serviceId });
     const cfg = readJsonFile(FILES.config, {});
     const sandboxHint =
       !serviceId || !pid
@@ -556,10 +556,11 @@ async function main() {
   }
 
   if (cmd === 'stop') {
-    const previousPid = stopBackgroundDaemon();
+    const previousPid = readDaemonPid();
     try {
       configureAutostart(false);
     } catch {}
+    const stoppedPid = stopBackgroundDaemon();
     for (const ch of resolveActiveChannels('auto')) {
       const port = readDevToolsPort(ch.portFile);
       if (!port) continue;
@@ -576,7 +577,7 @@ async function main() {
         {
           ok: true,
           stopped: true,
-          previousPid,
+          previousPid: previousPid || stoppedPid,
           autostartRemoved: true,
           hint: 'Service stopped and autostart disabled (local dictionary/config kept). Run `node cli.mjs start` to resume or `node cli.mjs uninstall` for full removal.'
         },
@@ -594,7 +595,7 @@ async function main() {
         autostart = configureAutostart(true);
       } catch {}
     }
-    const pid = startBackgroundDaemon();
+    const pid = startManagedOrDetachedDaemon({ autostartTarget: autostart });
     const cfg = readJsonFile(FILES.config, {});
     console.log(
       JSON.stringify(
@@ -658,8 +659,10 @@ async function main() {
   }
 
   if (cmd === 'uninstall') {
+    try {
+      configureAutostart(false);
+    } catch {}
     stopBackgroundDaemon();
-    configureAutostart(false);
     removeSkillLink();
     syncAgentLanguageRule('en', false);
     syncIdeDisplayLanguage('en', { skipExtensionInstall: true });

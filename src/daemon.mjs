@@ -16,7 +16,13 @@ import {
   writeConfigFile
 } from './paths.mjs';
 import { createRelaunchMonitor } from './relaunch.mjs';
-import { PID_LOCK_FILE, readDaemonPid, syncAgentLanguageRule, syncIdeDisplayLanguage } from './service.mjs';
+import {
+  PID_LOCK_FILE,
+  isLiveDaemonPid,
+  stopBackgroundDaemon,
+  syncAgentLanguageRule,
+  syncIdeDisplayLanguage
+} from './service.mjs';
 
 const SYNC_INTERVAL_MS = 4000;
 const DISCOVERY_INTERVAL_MS = 4000;
@@ -262,12 +268,10 @@ export async function runDaemonLoop({ once = false } = {}) {
   if (!once) {
     process.on('uncaughtException', () => {});
     process.on('unhandledRejection', () => {});
-    const existingPid = readDaemonPid();
-    if (existingPid > 0 && existingPid !== process.pid) {
-      try {
-        process.kill(existingPid, 'SIGTERM');
-      } catch {}
-    }
+    stopBackgroundDaemon({ excludePid: process.pid });
+    try {
+      fs.mkdirSync(path.dirname(PID_LOCK_FILE), { recursive: true });
+    } catch {}
     fs.writeFileSync(PID_LOCK_FILE, String(process.pid), 'utf8');
     const cleanup = () => {
       try {
@@ -392,8 +396,27 @@ export async function runDaemonLoop({ once = false } = {}) {
     }
   };
 
+  const hasLostLockOwnership = () => {
+    if (once) return false;
+    try {
+      if (!fs.existsSync(PID_LOCK_FILE)) return false;
+      const firstLine = fs.readFileSync(PID_LOCK_FILE, 'utf8').split(/\r?\n/)[0]?.trim() || '';
+      const ownerPid = Number.parseInt(firstLine, 10);
+      if (!Number.isInteger(ownerPid) || ownerPid <= 0 || ownerPid === process.pid) return false;
+      return isLiveDaemonPid(ownerPid);
+    } catch {
+      return false;
+    }
+  };
+
   async function tick() {
     if (syncing || switching) return;
+    if (hasLostLockOwnership()) {
+      clearFastBursts();
+      for (const s of sessions.values()) s.close();
+      sessions.clear();
+      process.exit(0);
+    }
     syncing = true;
     ticks = (ticks + 1) % 10000;
     try {

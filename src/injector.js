@@ -1781,6 +1781,26 @@
       menuHookTimerId = setTimeout(disarmNativeMenuHook, 160);
     }
 
+    function countSubtreeNodesUpTo(node, limit = 24) {
+      if (!node) return 0;
+      if (node.nodeType === 3) return 1;
+      if (node.nodeType !== 1) return 0;
+      let count = 0;
+      const stack = [node];
+      while (stack.length > 0) {
+        const cur = stack.pop();
+        if (++count > limit) return -1;
+        const kids = cur.childNodes;
+        if (kids && kids.length) {
+          for (let i = 0; i < kids.length; i++) {
+            const c = kids[i];
+            if (c && (c.nodeType === 1 || c.nodeType === 3)) stack.push(c);
+          }
+        }
+      }
+      return count;
+    }
+
     function bindObserverCallback(mutations) {
       let sawElementAdd = false;
       for (const m of mutations) {
@@ -1800,6 +1820,31 @@
           }
         }
       }
+
+      // Synchronously localize small incremental updates inside the MutationObserver microtask
+      // (before browser paint) to eliminate 1-frame English-to-localized flicker on timers & live cards.
+      if (enabled && !document.hidden && dirtyNodes.size > 0 && dirtyNodes.size <= 40) {
+        let syncBudget = 80;
+        let flushedSync = false;
+        for (const n of Array.from(dirtyNodes)) {
+          if (!n || !n.isConnected) {
+            dirtyNodes.delete(n);
+            continue;
+          }
+          const subCount = countSubtreeNodesUpTo(n, 24);
+          if (subCount > 0 && subCount <= syncBudget) {
+            dirtyNodes.delete(n);
+            walkAndLocalize(n);
+            syncBudget -= subCount;
+            flushedSync = true;
+          }
+        }
+        if (flushedSync) {
+          if (observer && typeof observer.takeRecords === 'function') observer.takeRecords();
+          if (subObserver && typeof subObserver.takeRecords === 'function') subObserver.takeRecords();
+        }
+      }
+
       if (dirtyNodes.size > 0 || sawElementAdd) scheduleFlush();
     }
 

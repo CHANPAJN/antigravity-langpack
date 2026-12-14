@@ -33,11 +33,15 @@ import {
   ensureIdeLanguagePacksRegistry,
   installMacShellLaunchers,
   isDaemonCommandLine,
+  isLangpackDaemonCommandLine,
   isLiveDaemonPid,
+  parsePosixDaemonPids,
   parseWinTasklistImageName,
   patchVscodeArgvJsonc,
   readDaemonPid,
   removeMacShellLaunchers,
+  resolveDefaultPidLockFile,
+  startManagedOrDetachedDaemon,
   stopBackgroundDaemon,
   syncAgentLanguageRule
 } from '../src/service.mjs';
@@ -2196,4 +2200,245 @@ test('v1.11.0 Antigravity 2.40.0 & Insiders 20261212 UI strings, dynamic pattern
   assert.equal(invitesTxt.nodeValue, '3 приглашения');
   assert.equal(subagentsTxt.nodeValue, '3 субагента');
   assert.equal(startedSubTxt.nodeValue, 'Запущено 3 субагента');
+});
+
+test('macOS single-instance daemon guards prevent LaunchAgent/detached dual-launch and sweep stale daemons across paths', () => {
+  const tmpHome = fs.mkdtempSync(path.join(os.tmpdir(), 'agi18n-mac-lock-'));
+  try {
+    // 1. macOS lock path resolves consistently to ~/Library/Caches when present, immune to terminal vs launchd $TMPDIR drift
+    const cachesDir = path.join(tmpHome, 'Library', 'Caches');
+    fs.mkdirSync(cachesDir, { recursive: true });
+    const macLockA = resolveDefaultPidLockFile({ platform: 'darwin', homeDir: tmpHome, tmpDir: '/var/folders/aa/bb/T' });
+    const macLockB = resolveDefaultPidLockFile({ platform: 'darwin', homeDir: tmpHome, tmpDir: '/tmp' });
+    assert.equal(macLockA, path.join(cachesDir, 'antigravity-langpack-daemon.pid'));
+    assert.equal(macLockB, macLockA);
+
+    // 2. Cross-directory daemon scanner finds multiple stale langpack daemons while ignoring unrelated projects and self
+    const psSample = [
+      '  101 /opt/homebrew/bin/node --disable-warning=ExperimentalWarning /Users/dev/.antigravity-langpack/src/daemon.mjs',
+      '  202 /usr/local/bin/node /Users/dev/Downloads/antigravity-langpack/src/daemon.mjs',
+      '  303 /opt/homebrew/bin/node /Users/dev/my-other-app/src/daemon.mjs',
+      '  404 /opt/homebrew/bin/node --disable-warning=ExperimentalWarning /Users/dev/Desktop/antigravity-langpack-old/src/daemon.mjs',
+      '  505 /Applications/Antigravity.app/Contents/MacOS/Antigravity --remote-debugging-port=0'
+    ].join('\n');
+    assert.equal(isLangpackDaemonCommandLine('/opt/homebrew/bin/node /Users/dev/my-other-app/src/daemon.mjs', { projectRoot: '/Users/dev/.antigravity-langpack' }), false);
+    assert.deepEqual(
+      parsePosixDaemonPids(psSample, { excludePid: 101, projectRoot: '/Users/dev/.antigravity-langpack' }),
+      [202, 404]
+    );
+
+    // 3. stopBackgroundDaemon sweeps both lock-file PID and every stale cross-directory daemon without touching excludePid
+    const tmpLock = path.join(tmpHome, 'test.pid');
+    fs.writeFileSync(tmpLock, '101', 'utf8');
+    const killed = [];
+    const stopped = stopBackgroundDaemon({
+      lockFile: tmpLock,
+      scanAll: true,
+      excludePid: 999,
+      probeFn: (p) => p === 101,
+      listPidsFn: () => [202, 404, 999],
+      killFn: (p) => killed.push(p)
+    });
+    assert.equal(stopped, 101);
+    assert.deepEqual(killed.sort((a, b) => a - b), [101, 202, 404]);
+    assert.equal(fs.existsSync(tmpLock), false);
+
+    // 4. On macOS/Linux, startManagedOrDetachedDaemon reuses LaunchAgent/systemd PID instead of spawning a second orphan daemon
+    let fallbackCalls = 0;
+    const managedPid = startManagedOrDetachedDaemon({
+      autostartTarget: '/Users/dev/Library/LaunchAgents/io.github.antigravity-langpack.daemon.plist',
+      platform: 'darwin',
+      waitFn: () => 7788,
+      fallbackStartFn: () => {
+        fallbackCalls += 1;
+        return 9999;
+      }
+    });
+    assert.equal(managedPid, 7788);
+    assert.equal(fallbackCalls, 0);
+
+    // Fallback activates cleanly when LaunchAgent/systemd did not spawn (e.g. sandboxed CI) or on Windows
+    const fallbackMacPid = startManagedOrDetachedDaemon({
+      autostartTarget: '/Users/dev/Library/LaunchAgents/io.github.antigravity-langpack.daemon.plist',
+      platform: 'darwin',
+      waitFn: () => 0,
+      fallbackStartFn: () => {
+        fallbackCalls += 1;
+        return 8899;
+      }
+    });
+    assert.equal(fallbackMacPid, 8899);
+    assert.equal(fallbackCalls, 1);
+
+    const winPid = startManagedOrDetachedDaemon({
+      autostartTarget: 'C:\\Users\\dev\\Startup\\Antigravity-langpack.lnk',
+      platform: 'win32',
+      waitFn: () => 7788,
+      fallbackStartFn: () => {
+        fallbackCalls += 1;
+        return 6677;
+      }
+    });
+    assert.equal(winPid, 6677);
+    assert.equal(fallbackCalls, 2);
+  } finally {
+    fs.rmSync(tmpHome, { recursive: true, force: true });
+  }
+});
+
+test('MutationObserver translates small live updates synchronously before paint while deferring large subtrees to rAF', async () => {
+  const vm = await import('node:vm');
+  const injectorSrc = fs.readFileSync(path.join(PROJECT_ROOT, 'src', 'injector.js'), 'utf8');
+  const zhSpec = getLocaleSpec('zh-CN');
+  const zhDict = loadMergedDictionary('zh-CN').merged;
+
+  const makeEl = (tag = 'div', children = []) => {
+    const el = {
+      nodeType: 1,
+      tagName: tag.toUpperCase(),
+      isConnected: true,
+      parentElement: null,
+      childNodes: [],
+      get childElementCount() {
+        return this.childNodes.filter((c) => c.nodeType === 1).length;
+      },
+      get textContent() {
+        return this.childNodes.map((c) => (c.nodeType === 3 ? c.nodeValue : c.textContent)).join('');
+      },
+      closest() {
+        return null;
+      },
+      getAttribute() {
+        return null;
+      },
+      setAttribute() {},
+      removeAttribute() {},
+      querySelectorAll() {
+        return [];
+      }
+    };
+    for (const c of children) {
+      c.parentElement = el;
+      el.childNodes.push(c);
+    }
+    return el;
+  };
+  const makeText = (val) => ({ nodeType: 3, nodeValue: val, isConnected: true, parentElement: null });
+
+  const timerText = makeText('Running for 11s');
+  const timerSpan = makeEl('span', [timerText]);
+  const rootBody = makeEl('body', [timerSpan]);
+
+  let observerCb = null;
+  let takeRecordsCalls = 0;
+  class DeferredMockObserver {
+    constructor(cb) {
+      observerCb = cb;
+    }
+    observe() {}
+    disconnect() {}
+    takeRecords() {
+      takeRecordsCalls += 1;
+      return [];
+    }
+  }
+
+  const pendingRafs = [];
+  const sandbox = {
+    console,
+    document: {
+      body: rootBody,
+      head: { appendChild() {} },
+      hidden: false,
+      title: 'Antigravity',
+      getElementById: () => null,
+      querySelectorAll: () => [],
+      createTreeWalker(root, what, filter) {
+        const list = [];
+        const walk = (node) => {
+          for (const c of node.childNodes || []) {
+            list.push(c);
+            if (c.nodeType === 1) walk(c);
+          }
+        };
+        walk(root);
+        let idx = 0;
+        return {
+          currentNode: null,
+          nextNode() {
+            while (idx < list.length) {
+              const cand = list[idx++];
+              if (cand.nodeType === 1 && !(what & 1)) continue;
+              if (cand.nodeType === 3 && !(what & 4)) continue;
+              const verdict = filter?.acceptNode ? filter.acceptNode(cand) : 1;
+              if (verdict === 1) {
+                this.currentNode = cand;
+                return cand;
+              }
+            }
+            return null;
+          }
+        };
+      },
+      addEventListener() {},
+      removeEventListener() {}
+    },
+    NodeFilter: { SHOW_TEXT: 4, SHOW_ELEMENT: 1, FILTER_ACCEPT: 1, FILTER_REJECT: 2, FILTER_SKIP: 3 },
+    MutationObserver: DeferredMockObserver,
+    WeakMap,
+    Set,
+    Map,
+    requestAnimationFrame: (fn) => {
+      pendingRafs.push(fn);
+      return pendingRafs.length;
+    },
+    cancelAnimationFrame: () => {},
+    setTimeout: () => 1,
+    clearTimeout: () => {}
+  };
+  sandbox.window = sandbox;
+  sandbox.window.top = sandbox.window;
+  sandbox.window.location = { protocol: 'https:', href: 'https://127.0.0.1:65120/' };
+
+  vm.runInNewContext(injectorSrc, sandbox);
+  sandbox.window.__AGI18N_BOOT__({
+    buildId: 'agi18n-zh-sync-flush',
+    locale: 'zh-CN',
+    enabled: true,
+    localeOptions: LOCALE_MENU_OPTIONS,
+    contextOverrides: zhSpec.contextOverrides,
+    patterns: zhSpec.patterns,
+    dict: zhDict
+  });
+  assert.equal(timerText.nodeValue, '已运行 11 秒');
+
+  // 1. Live characterData tick must localize synchronously BEFORE rAF runs (0-frame flicker) and drain takeRecords()
+  timerText.nodeValue = 'Running for 12s';
+  observerCb([{ type: 'characterData', target: timerText }]);
+  assert.equal(timerText.nodeValue, '已运行 12 秒', 'Live timer tick must localize before next animation frame');
+  assert.equal(pendingRafs.length, 0, 'Pure characterData sync flush should not schedule redundant rAF');
+  assert.ok(takeRecordsCalls >= 1, 'observer.takeRecords() must consume self-written text mutations');
+
+  // 2. Small newly mounted badge must also localize synchronously before rAF paints
+  const badgeText = makeText('Thinking');
+  const badgeEl = makeEl('span', [badgeText]);
+  badgeEl.parentElement = rootBody;
+  rootBody.childNodes.push(badgeEl);
+  observerCb([{ type: 'childList', addedNodes: [badgeEl] }]);
+  assert.equal(badgeText.nodeValue, zhDict.Thinking, 'Small added UI badge must localize before next paint');
+  while (pendingRafs.length > 0) pendingRafs.shift()();
+
+  // 3. Large subtree (>24 nodes) must defer to rAF instead of blocking the MutationObserver microtask
+  const bigChildren = [];
+  for (let i = 0; i < 30; i++) {
+    bigChildren.push(makeEl('span', [makeText('Settings')]));
+  }
+  const bigContainer = makeEl('div', bigChildren);
+  bigContainer.parentElement = rootBody;
+  rootBody.childNodes.push(bigContainer);
+  observerCb([{ type: 'childList', addedNodes: [bigContainer] }]);
+  assert.equal(bigChildren[0].childNodes[0].nodeValue, 'Settings', 'Large subtree should defer to rAF batching');
+  assert.ok(pendingRafs.length >= 1, 'Large subtree must schedule rAF flush');
+  while (pendingRafs.length > 0) pendingRafs.shift()();
+  assert.equal(bigChildren[0].childNodes[0].nodeValue, zhDict.Settings, 'Deferred large subtree must localize on rAF');
 });

@@ -230,7 +230,25 @@ export function syncIdeDisplayLanguage(
   };
 }
 
-export const PID_LOCK_FILE = path.join(os.tmpdir(), 'antigravity-langpack-daemon.pid');
+export const LEGACY_PID_LOCK_FILE = path.join(os.tmpdir(), 'antigravity-langpack-daemon.pid');
+
+export function resolveDefaultPidLockFile({
+  platform = process.platform,
+  homeDir = os.homedir(),
+  tmpDir = os.tmpdir()
+} = {}) {
+  if (platform === 'darwin') {
+    const cachesDir = path.join(homeDir, 'Library', 'Caches');
+    try {
+      if (fs.existsSync(cachesDir)) {
+        return path.join(cachesDir, 'antigravity-langpack-daemon.pid');
+      }
+    } catch {}
+  }
+  return path.join(tmpDir, 'antigravity-langpack-daemon.pid');
+}
+
+export const PID_LOCK_FILE = resolveDefaultPidLockFile();
 export const MAC_PLIST_LABEL = 'io.github.antigravity-langpack.daemon';
 export const AI_LANG_RULE_FILENAME = '99_antigravity_langpack_lang.md';
 const DAEMON_ENTRY = path.join(PROJECT_ROOT, 'src', 'daemon.mjs');
@@ -293,6 +311,75 @@ export function isDaemonCommandLine(cmdLine) {
   const text = String(cmdLine || '').trim();
   if (!text) return false;
   return /\bnode(?:js)?(?:\.exe)?\b/i.test(text) && /(?:^|[\\/"'\s])src[\\/]daemon\.mjs(?=$|["'\s])/i.test(text);
+}
+
+export function isLangpackDaemonCommandLine(cmdLine, { projectRoot = PROJECT_ROOT } = {}) {
+  if (!isDaemonCommandLine(cmdLine)) return false;
+  const text = String(cmdLine || '');
+  if (projectRoot && text.toLowerCase().includes(String(projectRoot).toLowerCase())) return true;
+  return /(?:antigravity|langpack|agi18n)/i.test(text);
+}
+
+export function parsePosixDaemonPids(psOutput, { excludePid = process.pid, projectRoot = PROJECT_ROOT } = {}) {
+  const pids = [];
+  const seen = new Set();
+  for (const line of String(psOutput || '').split(/\r?\n/)) {
+    const m = line.trim().match(/^(\d+)\s+(.+)$/);
+    if (!m) continue;
+    const pid = Number.parseInt(m[1], 10);
+    if (!Number.isInteger(pid) || pid <= 0 || pid === excludePid || seen.has(pid)) continue;
+    if (isLangpackDaemonCommandLine(m[2], { projectRoot })) {
+      seen.add(pid);
+      pids.push(pid);
+    }
+  }
+  return pids;
+}
+
+export function listLiveDaemonPids({
+  platform = process.platform,
+  excludePid = process.pid,
+  projectRoot = PROJECT_ROOT
+} = {}) {
+  const found = new Set();
+  try {
+    if (platform === 'win32') {
+      const psCmd = [
+        '$ErrorActionPreference = "SilentlyContinue"',
+        '$procs = Get-CimInstance -ClassName Win32_Process -Filter "Name = \'node.exe\' OR Name = \'nodejs.exe\'"',
+        'foreach ($p in $procs) { if ($p.CommandLine -match "daemon\\.mjs") { Write-Output ("$($p.ProcessId)`t$($p.CommandLine)") } }'
+      ].join('; ');
+      const cim = spawnSync(
+        'powershell.exe',
+        ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', psCmd],
+        {
+          encoding: 'utf8',
+          windowsHide: true,
+          timeout: 4000
+        }
+      );
+      if (cim.status === 0 && cim.stdout) {
+        for (const line of String(cim.stdout).split(/\r?\n/)) {
+          const tab = line.indexOf('\t');
+          if (tab <= 0) continue;
+          const pid = Number.parseInt(line.slice(0, tab).trim(), 10);
+          const cmd = line.slice(tab + 1);
+          if (Number.isInteger(pid) && pid > 0 && pid !== excludePid && isLangpackDaemonCommandLine(cmd, { projectRoot })) {
+            found.add(pid);
+          }
+        }
+      }
+      return Array.from(found);
+    }
+
+    const ps = spawnSync('ps', ['-axo', 'pid=,command='], { encoding: 'utf8', timeout: 2500 });
+    if (ps.status === 0 && ps.stdout) {
+      for (const pid of parsePosixDaemonPids(ps.stdout, { excludePid, projectRoot })) {
+        found.add(pid);
+      }
+    }
+  } catch {}
+  return Array.from(found);
 }
 
 export function parseWinTasklistImageName(csvOutput, expectedPid) {
@@ -372,48 +459,109 @@ export function isLiveDaemonPid(pid, { platform = process.platform } = {}) {
 }
 
 export function readDaemonPid({ lockFile = PID_LOCK_FILE, cleanupStale = true, probeFn = isLiveDaemonPid } = {}) {
-  try {
-    if (!fs.existsSync(lockFile)) return 0;
-    const firstLine = fs.readFileSync(lockFile, 'utf8').split(/\r?\n/)[0]?.trim() || '';
-    const pid = Number.parseInt(firstLine, 10);
-    if (!Number.isInteger(pid) || pid <= 0) {
+  const readSingle = (targetLock) => {
+    try {
+      if (!fs.existsSync(targetLock)) return 0;
+      const firstLine = fs.readFileSync(targetLock, 'utf8').split(/\r?\n/)[0]?.trim() || '';
+      const pid = Number.parseInt(firstLine, 10);
+      if (!Number.isInteger(pid) || pid <= 0) {
+        if (cleanupStale) {
+          try {
+            fs.unlinkSync(targetLock);
+          } catch {}
+        }
+        return 0;
+      }
+      if (probeFn(pid)) {
+        return pid;
+      }
       if (cleanupStale) {
         try {
-          fs.unlinkSync(lockFile);
+          const currentFirst = fs.existsSync(targetLock)
+            ? fs.readFileSync(targetLock, 'utf8').split(/\r?\n/)[0]?.trim() || ''
+            : '';
+          if (Number.parseInt(currentFirst, 10) === pid) {
+            fs.unlinkSync(targetLock);
+          }
         } catch {}
       }
       return 0;
+    } catch {
+      return 0;
     }
-    if (probeFn(pid)) {
-      return pid;
-    }
-    if (cleanupStale) {
-      try {
-        const currentFirst = fs.existsSync(lockFile)
-          ? fs.readFileSync(lockFile, 'utf8').split(/\r?\n/)[0]?.trim() || ''
-          : '';
-        if (Number.parseInt(currentFirst, 10) === pid) {
-          fs.unlinkSync(lockFile);
-        }
-      } catch {}
-    }
-    return 0;
-  } catch {
-    return 0;
+  };
+
+  const primary = readSingle(lockFile);
+  if (primary > 0) return primary;
+  if (lockFile === PID_LOCK_FILE && LEGACY_PID_LOCK_FILE !== PID_LOCK_FILE) {
+    return readSingle(LEGACY_PID_LOCK_FILE);
   }
+  return 0;
 }
 
-export function stopBackgroundDaemon({ lockFile = PID_LOCK_FILE, probeFn = isLiveDaemonPid } = {}) {
-  const pid = readDaemonPid({ lockFile, cleanupStale: true, probeFn });
-  if (pid > 0) {
+export function stopBackgroundDaemon({
+  lockFile = PID_LOCK_FILE,
+  probeFn = isLiveDaemonPid,
+  scanAll = lockFile === PID_LOCK_FILE && probeFn === isLiveDaemonPid,
+  excludePid = process.pid,
+  killFn = (pid) => process.kill(pid, 'SIGTERM'),
+  listPidsFn = listLiveDaemonPids
+} = {}) {
+  const pidsToStop = new Set();
+  const primaryPid = readDaemonPid({ lockFile, cleanupStale: true, probeFn });
+  if (primaryPid > 0 && primaryPid !== excludePid) pidsToStop.add(primaryPid);
+
+  if (scanAll) {
+    if (LEGACY_PID_LOCK_FILE !== lockFile) {
+      const legacyPid = readDaemonPid({ lockFile: LEGACY_PID_LOCK_FILE, cleanupStale: true, probeFn });
+      if (legacyPid > 0 && legacyPid !== excludePid) pidsToStop.add(legacyPid);
+    }
     try {
-      process.kill(pid, 'SIGTERM');
+      for (const p of listPidsFn({ excludePid })) {
+        if (Number.isInteger(p) && p > 0 && p !== excludePid) pidsToStop.add(p);
+      }
     } catch {}
   }
+
+  for (const pid of pidsToStop) {
+    try {
+      killFn(pid);
+    } catch {}
+  }
+
   try {
     if (fs.existsSync(lockFile)) fs.unlinkSync(lockFile);
   } catch {}
-  return pid;
+  if (scanAll && LEGACY_PID_LOCK_FILE !== lockFile) {
+    try {
+      if (fs.existsSync(LEGACY_PID_LOCK_FILE)) fs.unlinkSync(LEGACY_PID_LOCK_FILE);
+    } catch {}
+  }
+  return primaryPid || Array.from(pidsToStop)[0] || 0;
+}
+
+export function waitForDaemonPid(timeoutMs = 2000, { lockFile = PID_LOCK_FILE, probeFn = isLiveDaemonPid } = {}) {
+  const deadline = Date.now() + Math.max(0, timeoutMs);
+  while (true) {
+    const pid = readDaemonPid({ lockFile, cleanupStale: false, probeFn });
+    if (pid > 0) return pid;
+    const remaining = deadline - Date.now();
+    if (remaining <= 0) return 0;
+    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, Math.min(80, remaining));
+  }
+}
+
+export function startManagedOrDetachedDaemon({
+  autostartTarget = '',
+  platform = process.platform,
+  waitFn = waitForDaemonPid,
+  fallbackStartFn = startBackgroundDaemon
+} = {}) {
+  if (autostartTarget && (platform === 'darwin' || platform === 'linux')) {
+    const managedPid = waitFn(platform === 'darwin' ? 2200 : 1800);
+    if (managedPid > 0) return managedPid;
+  }
+  return fallbackStartFn();
 }
 
 export function startBackgroundDaemon() {
@@ -625,6 +773,8 @@ export function configureAutostart(enable = true, { skipSystemCommands = false, 
     fs.writeFileSync(plistPath, buildMacLaunchAgentXml(), 'utf8');
     if (!skipSystemCommands && process.platform === 'darwin') {
       spawnSync('launchctl', ['bootout', `gui/${uid}/${MAC_PLIST_LABEL}`], { stdio: 'ignore' });
+      spawnSync('launchctl', ['unload', '-w', plistPath], { stdio: 'ignore' });
+      stopBackgroundDaemon();
       const boot = spawnSync('launchctl', ['bootstrap', `gui/${uid}`, plistPath], { stdio: 'ignore' });
       if (boot.status !== 0) {
         spawnSync('launchctl', ['load', '-w', plistPath], { stdio: 'ignore' });
@@ -659,6 +809,8 @@ export function configureAutostart(enable = true, { skipSystemCommands = false, 
     ].join('\n');
     fs.writeFileSync(unitPath, unit, 'utf8');
     if (!skipSystemCommands) {
+      spawnSync('systemctl', ['--user', 'stop', 'antigravity-langpack.service'], { stdio: 'ignore' });
+      stopBackgroundDaemon();
       spawnSync('systemctl', ['--user', 'daemon-reload'], { stdio: 'ignore' });
       spawnSync('systemctl', ['--user', 'enable', '--now', 'antigravity-langpack.service'], { stdio: 'ignore' });
     }
