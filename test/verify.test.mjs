@@ -2632,3 +2632,160 @@ test('v1.12.0 Antigravity 2.42.0 & Insiders 20261217 UI strings, dynamic pattern
   assert.equal(pluginUpdTxt.nodeValue, 'Доступно 3 обновления плагинов');
   assert.equal(remoteDevTxt.nodeValue, 'К этому компьютеру подключено 3 удалённых устройства.');
 });
+
+test('v1.13.0 5,000+ entries milestone across all 15 locales & extended control scope locks work end-to-end', () => {
+  const zhDict = loadMergedDictionary('zh-CN').merged;
+  assert.ok(Object.keys(zhDict).length >= 5200, `Expected >= 5200 zh-CN entries, got ${Object.keys(zhDict).length}`);
+
+  for (const code of Object.keys(SUPPORTED_LOCALES)) {
+    const d = loadMergedDictionary(code).merged;
+    assert.equal(Object.keys(d).length, Object.keys(zhDict).length, `${code} dict count must match zh-CN`);
+  }
+
+  for (const key of [
+    '5-hour usage limit reached',
+    'AI coding agents are known to have certain security risks, including autonomous code execution, data exfiltration, prompt injection and supply chain risks. Ensure that you monitor and verify all actions taken by the agent.',
+    'Confirm sensitive action',
+    'DevTools port is still closed. Please make sure Chrome is running with remote debugging enabled.',
+    'Playback speed (< / >)',
+    'Requesting a one-time administrator (UAC) elevation',
+    'Steer while it works…',
+    'Trust folders in this project?',
+    'You have a banked reset — use it now to restore 100%.'
+  ]) {
+    assert.equal(typeof zhDict[key], 'string', `zh-CN missing v1.13.0 key: ${key}`);
+    assert.ok(zhDict[key].length > 0 && !/[<>]/.test(zhDict[key]), `Invalid zh-CN value for ${key}`);
+  }
+
+  const vm = { runInNewContext: (code, ctx) => new Function('with(this) { ' + code + ' }').call(ctx) };
+  const injectorSrc = fs.readFileSync(path.join(PROJECT_ROOT, 'src', 'injector.js'), 'utf8');
+  class MockObserver {
+    observe() {}
+    disconnect() {}
+  }
+
+  const mkEl = (tag, attrs = {}, parent = null) => {
+    const attrMap = new Map(Object.entries(attrs));
+    const el = {
+      nodeType: 1,
+      tagName: tag.toUpperCase(),
+      isConnected: true,
+      parentElement: parent,
+      childNodes: [],
+      children: [],
+      get childElementCount() {
+        return this.children.length;
+      },
+      get textContent() {
+        return this.childNodes.map((c) => (c.nodeType === 3 ? c.nodeValue : c.textContent)).join('');
+      },
+      getAttribute: (k) => (attrMap.has(k) ? attrMap.get(k) : null),
+      setAttribute: (k, v) => attrMap.set(k, String(v)),
+      removeAttribute: (k) => attrMap.delete(k),
+      querySelectorAll: () => [],
+      closest(sel) {
+        let cur = this;
+        while (cur) {
+          if (sel.includes('button') && cur.tagName === 'BUTTON') return cur;
+          cur = cur.parentElement;
+        }
+        return null;
+      }
+    };
+    if (parent) {
+      parent.childNodes.push(el);
+      parent.children.push(el);
+    }
+    return el;
+  };
+  const mkText = (val, parent) => {
+    const tn = { nodeType: 3, nodeValue: val, isConnected: true, parentElement: parent };
+    parent.childNodes.push(tn);
+    return tn;
+  };
+
+  const fakeBody = mkEl('body');
+  const acceptBtnTxt = mkText('Accept', mkEl('button', {}, fakeBody));
+  const acceptPlainTxt = mkText('Accept', mkEl('div', {}, fakeBody));
+  const stageBtnTxt = mkText('Stage', mkEl('button', {}, fakeBody));
+  const stagePlainTxt = mkText('Stage', mkEl('div', {}, fakeBody));
+  const updateBtnTxt = mkText('Update', mkEl('button', {}, fakeBody));
+  const updatePlainTxt = mkText('Update', mkEl('div', {}, fakeBody));
+
+  const walkNodes = (root, out = []) => {
+    for (const c of root.childNodes || []) {
+      out.push(c);
+      if (c.nodeType === 1) walkNodes(c, out);
+    }
+    return out;
+  };
+
+  const sandbox = {
+    window: null,
+    document: {
+      hidden: false,
+      title: 'Antigravity',
+      body: fakeBody,
+      head: fakeBody,
+      getElementById: () => null,
+      querySelectorAll: () => [],
+      createTreeWalker: (root, what, filter) => {
+        const list = walkNodes(root);
+        let idx = 0;
+        return {
+          currentNode: null,
+          nextNode() {
+            while (idx < list.length) {
+              const cand = list[idx++];
+              if (cand.nodeType === 1 && !(what & 1)) continue;
+              if (cand.nodeType === 3 && !(what & 4)) continue;
+              const verdict = filter?.acceptNode ? filter.acceptNode(cand) : 1;
+              if (verdict === 1) {
+                this.currentNode = cand;
+                return cand;
+              }
+            }
+            return null;
+          }
+        };
+      },
+      addEventListener() {},
+      removeEventListener() {}
+    },
+    NodeFilter: { SHOW_TEXT: 4, SHOW_ELEMENT: 1, FILTER_ACCEPT: 1, FILTER_REJECT: 2, FILTER_SKIP: 3 },
+    MutationObserver: MockObserver,
+    WeakMap,
+    Set,
+    Map,
+    requestAnimationFrame: (fn) => {
+      fn();
+      return 0;
+    },
+    cancelAnimationFrame: () => {},
+    setTimeout: () => 1,
+    clearTimeout: () => {}
+  };
+  sandbox.window = sandbox;
+  sandbox.window.top = sandbox.window;
+  sandbox.window.location = { protocol: 'https:', href: 'https://127.0.0.1:65122/' };
+
+  const zhSpec = getLocaleSpec('zh-CN');
+  vm.runInNewContext(injectorSrc, sandbox);
+  sandbox.window.__AGI18N_BOOT__({
+    buildId: 'agi18n-zh-v113',
+    locale: 'zh-CN',
+    enabled: true,
+    customExemptions: [],
+    localeOptions: LOCALE_MENU_OPTIONS,
+    contextOverrides: zhSpec.contextOverrides,
+    patterns: zhSpec.patterns,
+    dict: zhDict
+  });
+
+  assert.equal(acceptBtnTxt.nodeValue, zhDict.Accept);
+  assert.equal(acceptPlainTxt.nodeValue, 'Accept');
+  assert.equal(stageBtnTxt.nodeValue, zhDict.Stage);
+  assert.equal(stagePlainTxt.nodeValue, 'Stage');
+  assert.equal(updateBtnTxt.nodeValue, zhDict.Update);
+  assert.equal(updatePlainTxt.nodeValue, 'Update');
+});

@@ -1,7 +1,7 @@
 {
   "name": "antigravity-langpack",
-  "version": "1.12.0",
-  "description": "Install once, survives every update. Multi-language UI pack for Google Antigravity, Antigravity IDE & VS Code: 15 offline locales (3,726 terms), zero app.asar edits, zero dependencies (macOS / Windows / Linux).",
+  "version": "1.13.0",
+  "description": "Install once, survives every update. Multi-language UI pack for Google Antigravity, Antigravity IDE & VS Code: 15 offline locales (5,232 terms), zero app.asar edits, zero dependencies (macOS / Windows / Linux).",
   "type": "module",
   "license": "MIT",
   "engines": {
