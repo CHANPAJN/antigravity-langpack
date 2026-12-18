@@ -136,7 +136,13 @@
     'Mute',
     'Unmute',
     'Reorder',
-    'Rewind'
+    'Rewind',
+    'Unpair',
+    'Authorize',
+    'Purchase',
+    'Updated',
+    'Removed',
+    'Turn'
   ]);
 
   const PROTECTED_ARIA_LABELS = new Set(['Cancel']);
@@ -471,6 +477,9 @@
     }
     if (pat.runningTask && (m = trimmed.match(/^Running\s+(.+)$/)) && !/^for\s+\d/i.test(m[1])) {
       return fillTpl(pat.runningTask, { 0: m[1].trim() });
+    }
+    if (pat.searchingDomainFor && (m = trimmed.match(/^Searching\s+(.+?)\s+for\s+"(.+)"$/i))) {
+      return fillTpl(pat.searchingDomainFor, { 0: m[1].trim(), 1: m[2] });
     }
     if (pat.searchingTask && (m = trimmed.match(/^Searching\s+(.+)$/))) {
       return fillTpl(pat.searchingTask, { 0: m[1].trim() });
@@ -815,6 +824,114 @@
     }
     if (pat.modelsSelectedCount && (m = trimmed.match(/^(\d+)\s+models?\s+selected$/i))) {
       return fillTpl(pat.modelsSelectedCount, { 0: m[1] });
+    }
+    if (pat.zoomResetToFit && (m = trimmed.match(/^Zoom\s+(\d+%),\s*reset to fit$/i))) {
+      return fillTpl(pat.zoomResetToFit, { 0: m[1] });
+    }
+    if (pat.openAutomationDetails && (m = trimmed.match(/^Open\s+(.+?)\s+automation details$/i))) {
+      return fillTpl(pat.openAutomationDetails, { 0: m[1].trim() });
+    }
+    if (pat.pluginUpdatesAvailable && (m = trimmed.match(/^(\d+)\s+plugin\s+updates?\s+available$/i))) {
+      return fillTpl(pat.pluginUpdatesAvailable, { 0: m[1] });
+    }
+    if (pat.updatesAvailableCount && (m = trimmed.match(/^(\d+)\s+updates?\s+available$/i))) {
+      return fillTpl(pat.updatesAvailableCount, { 0: m[1] });
+    }
+    if (pat.pluginsAutoUpdated && (m = trimmed.match(/^(\d+)\s+plugins?\s+auto-updated$/i))) {
+      return fillTpl(pat.pluginsAutoUpdated, { 0: m[1] });
+    }
+    if (pat.autoUpdatedNeedsSetup && (m = trimmed.match(/^(\d+)\s+auto-updated\s*·\s*(\d+)\s+needs?\s+setup$/i))) {
+      return fillTpl(pat.autoUpdatedNeedsSetup, { 0: m[1], 1: m[2] });
+    }
+    if (pat.autoUpdatedPluginNeedsSetup && (m = trimmed.match(/^(\d+)\s+auto-updated\s+plugins?\s+needs?\s+setup$/i))) {
+      return fillTpl(pat.autoUpdatedPluginNeedsSetup, { 0: m[1] });
+    }
+    if (pat.autoUpdatedCount && (m = trimmed.match(/^(\d+)\s+auto-updated$/i))) {
+      return fillTpl(pat.autoUpdatedCount, { 0: m[1] });
+    }
+    if (pat.updateAllPluginsCount && (m = trimmed.match(/^Update all\s+(\d+)\s+plugins?$/i))) {
+      return fillTpl(pat.updateAllPluginsCount, { 0: m[1] });
+    }
+    if (pat.updatedPluginPausedReview && (m = trimmed.match(/^Updated\s+(\d+)\s+plugins?;\s*(\d+)\s+paused to review changes$/i))) {
+      return fillTpl(pat.updatedPluginPausedReview, { 0: m[1], 1: m[2] });
+    }
+    if (pat.updatedPluginsCount && (m = trimmed.match(/^Updated\s+(\d+)\s+plugins?$/i))) {
+      return fillTpl(pat.updatedPluginsCount, { 0: m[1] });
+    }
+    if (pat.updatedToVersion && (m = trimmed.match(/^Updated\s+(.+?)\s+to\s+(v?\d[\w.+-]*)$/i))) {
+      return fillTpl(pat.updatedToVersion, { 0: m[1].trim(), 1: m[2].trim() });
+    }
+    if (pat.updatedPausedReviewNamed && (m = trimmed.match(/^Updated\s+(.+?);\s*paused to review changes$/i))) {
+      return fillTpl(pat.updatedPausedReviewNamed, { 0: m[1].trim() });
+    }
+    if (pat.setupRequiredUpdatingCount && (m = trimmed.match(/^Setup required to finish updating\s+(\d+)\s+plugins?$/i))) {
+      return fillTpl(pat.setupRequiredUpdatingCount, { 0: m[1] });
+    }
+    if (pat.setupRequiredUpdatingNamed && (m = trimmed.match(/^Setup required to finish updating\s+(.+)$/i))) {
+      return fillTpl(pat.setupRequiredUpdatingNamed, { 0: m[1].trim() });
+    }
+    if (pat.retryUpdatingNamed && (m = trimmed.match(/^Retry updating\s+(.+)$/i))) {
+      return fillTpl(pat.retryUpdatingNamed, { 0: m[1].trim() });
+    }
+    if (pat.reviewSetupFor && (m = trimmed.match(/^Review setup for\s+(.+)$/i))) {
+      return fillTpl(pat.reviewSetupFor, { 0: m[1].trim() });
+    }
+    if (pat.newVersionBadge && (m = trimmed.match(/^New version\s+(.+)$/i))) {
+      return fillTpl(pat.newVersionBadge, { 0: m[1].trim() });
+    }
+    if (pat.remoteActiveCount && (m = trimmed.match(/^Remote active\s*\((\d+)\)$/i))) {
+      return fillTpl(pat.remoteActiveCount, { 0: m[1] });
+    }
+    if (pat.remoteDevicesConnectedCount && (m = trimmed.match(/^(\d+)\s+remote\s+devices?\s+connected to this computer\.?$/i))) {
+      return fillTpl(pat.remoteDevicesConnectedCount, { 0: m[1] });
+    }
+    if (pat.connectedAgo && (m = trimmed.match(/^Connected\s+(\d+\s*(?:min|mins|hr|hrs|m|h))\s+ago$/i))) {
+      return fillTpl(pat.connectedAgo, { 0: formatDurationLocalized(m[1], pat) });
+    }
+    if (pat.expiresInTime && (m = trimmed.match(/^Expires in\s+(.+)$/i))) {
+      return fillTpl(pat.expiresInTime, { 0: formatDurationLocalized(m[1], pat) });
+    }
+    if (pat.unpairDeviceId && (m = trimmed.match(/^Unpair\s+(.+?)\s+\(([^)]+)\)$/i))) {
+      return fillTpl(pat.unpairDeviceId, { 0: m[1].trim(), 1: m[2].trim() });
+    }
+    if (pat.allowForDuration && (m = trimmed.match(/^Allow for\s+(\d+\s*(?:minute|minutes|hour|hours|min|mins|hr|hrs))$/i))) {
+      return fillTpl(pat.allowForDuration, { 0: formatDurationLocalized(m[1], pat) });
+    }
+    if (pat.alwaysAllowPattern && (m = trimmed.match(/^Always allow\s+'(.+)'$/i))) {
+      return fillTpl(pat.alwaysAllowPattern, { 0: m[1] });
+    }
+    if (pat.maxAttachmentsReached && (m = trimmed.match(/^Maximum\s+(\d+)\s+attachments?\s+reached$/i))) {
+      return fillTpl(pat.maxAttachmentsReached, { 0: m[1] });
+    }
+    if (pat.selectWorkspaceCurrent && (m = trimmed.match(/^Select workspace,\s*current:\s*(.+)$/i))) {
+      return fillTpl(pat.selectWorkspaceCurrent, { 0: m[1].trim() });
+    }
+    if (pat.usingComputerSeconds && (m = trimmed.match(/^Using computer\s*\((\d+s)\)$/i))) {
+      return fillTpl(pat.usingComputerSeconds, { 0: formatDurationLocalized(m[1], pat) });
+    }
+    if (pat.usingComputerThinkingSeconds && (m = trimmed.match(/^Using computer\s*·\s*Thinking\s*\((\d+s)\)(?:…|\.\.\.)?$/i))) {
+      return fillTpl(pat.usingComputerThinkingSeconds, { 0: formatDurationLocalized(m[1], pat) });
+    }
+    if (pat.clickToLoadAudioFromHost && (m = trimmed.match(/^Click to load audio from\s+(.+)$/i))) {
+      return fillTpl(pat.clickToLoadAudioFromHost, { 0: m[1].trim() });
+    }
+    if (pat.clickToLoadVideoFromHost && (m = trimmed.match(/^Click to load video from\s+(.+)$/i))) {
+      return fillTpl(pat.clickToLoadVideoFromHost, { 0: m[1].trim() });
+    }
+    if (pat.clickToLoadFromHost && (m = trimmed.match(/^Click to load from\s+(.+)$/i))) {
+      return fillTpl(pat.clickToLoadFromHost, { 0: m[1].trim() });
+    }
+    if (pat.searchedDomainFor && (m = trimmed.match(/^Searched\s+(.+?)\s+for\s+"(.+)"$/i))) {
+      return fillTpl(pat.searchedDomainFor, { 0: m[1].trim(), 1: m[2] });
+    }
+    if (pat.pricePerMillionTokens && (m = trimmed.match(/^(Input|Output|Cache):\s*(.+?)\s*\/\s*1M tokens$/i))) {
+      return fillTpl(pat.pricePerMillionTokens, { 0: lookupTerm(m[1]), 1: m[2].trim() });
+    }
+    if (pat.alsoSavedInProject && (m = trimmed.match(/^Also saved in\s+(.+)$/i))) {
+      return fillTpl(pat.alsoSavedInProject, { 0: m[1].trim() });
+    }
+    if (pat.newSurfaceWorkspace && (m = trimmed.match(/^New\s+(.+?)\s+Workspace$/i))) {
+      return fillTpl(pat.newSurfaceWorkspace, { 0: lookupTerm(m[1]) });
     }
 
     if (/^(?:Explored|Edited|Ran)\b/i.test(trimmed)) {

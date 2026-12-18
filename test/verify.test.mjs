@@ -2442,3 +2442,193 @@ test('MutationObserver translates small live updates synchronously before paint 
   while (pendingRafs.length > 0) pendingRafs.shift()();
   assert.equal(bigChildren[0].childNodes[0].nodeValue, zhDict.Settings, 'Deferred large subtree must localize on rAF');
 });
+
+test('v1.12.0 Antigravity 2.42.0 & Insiders 20261217 UI strings, dynamic patterns & scope locks work end-to-end', () => {
+  const zhSpec = getLocaleSpec('zh-CN');
+  const zhDict = loadMergedDictionary('zh-CN').merged;
+  for (const key of [
+    'Preferences',
+    'Agent',
+    'Permissions & domains',
+    'Settings → Permissions',
+    'Open automation',
+    'Add a page element to chat',
+    'Select element',
+    'Review Changes',
+    'Native audio dictation',
+    'Pair a new device',
+    'Stop & send',
+    'Fork in New Sandbox',
+    'All plugins updated',
+    'Display language for the application interface'
+  ]) {
+    assert.equal(typeof zhDict[key], 'string', `zh-CN dictionary missing v1.12.0 key: ${key}`);
+    assert.ok(zhDict[key].length > 0, `zh-CN dictionary empty v1.12.0 value: ${key}`);
+  }
+
+  const vm = { runInNewContext: (code, ctx) => new Function('with(this) { ' + code + ' }').call(ctx) };
+  const injectorSrc = fs.readFileSync(path.join(PROJECT_ROOT, 'src', 'injector.js'), 'utf8');
+  class MockObserver {
+    observe() {}
+    disconnect() {}
+  }
+
+  const mkEl = (tag, attrs = {}, parent = null) => {
+    const attrMap = new Map(Object.entries(attrs));
+    const el = {
+      nodeType: 1,
+      tagName: tag.toUpperCase(),
+      isConnected: true,
+      parentElement: parent,
+      childNodes: [],
+      children: [],
+      get childElementCount() {
+        return this.children.length;
+      },
+      get textContent() {
+        return this.childNodes.map((c) => (c.nodeType === 3 ? c.nodeValue : c.textContent)).join('');
+      },
+      getAttribute: (k) => (attrMap.has(k) ? attrMap.get(k) : null),
+      setAttribute: (k, v) => attrMap.set(k, String(v)),
+      removeAttribute: (k) => attrMap.delete(k),
+      querySelectorAll: () => [],
+      closest(sel) {
+        let cur = this;
+        while (cur) {
+          if (sel.includes('button') && cur.tagName === 'BUTTON') return cur;
+          cur = cur.parentElement;
+        }
+        return null;
+      }
+    };
+    if (parent) {
+      parent.childNodes.push(el);
+      parent.children.push(el);
+    }
+    return el;
+  };
+  const mkText = (val, parent) => {
+    const tn = { nodeType: 3, nodeValue: val, isConnected: true, parentElement: parent };
+    parent.childNodes.push(tn);
+    return tn;
+  };
+
+  const fakeBody = mkEl('body');
+  const zoomTxt = mkText('Zoom 150%, reset to fit', mkEl('span', {}, fakeBody));
+  const autoDetailTxt = mkText('Open Daily Digest automation details', mkEl('span', {}, fakeBody));
+  const pluginUpdTxt = mkText('3 plugin updates available', mkEl('span', {}, fakeBody));
+  const autoUpdSetupTxt = mkText('4 auto-updated · 1 needs setup', mkEl('span', {}, fakeBody));
+  const updatedPausedTxt = mkText('Updated 2 plugins; 1 paused to review changes', mkEl('span', {}, fakeBody));
+  const remoteActiveTxt = mkText('Remote active (2)', mkEl('span', {}, fakeBody));
+  const remoteDevTxt = mkText('3 remote devices connected to this computer.', mkEl('span', {}, fakeBody));
+  const connectedAgoTxt = mkText('Connected 5 mins ago', mkEl('span', {}, fakeBody));
+  const allowForTxt = mkText('Allow for 15 minutes', mkEl('span', {}, fakeBody));
+  const searchingDomTxt = mkText('Searching github.com for "antigravity"', mkEl('span', {}, fakeBody));
+  const priceTxt = mkText('Cache: $0.15 / 1M tokens', mkEl('span', {}, fakeBody));
+  const computerThinkTxt = mkText('Using computer · Thinking (12s)…', mkEl('span', {}, fakeBody));
+  const unpairBtnTxt = mkText('Unpair', mkEl('button', {}, fakeBody));
+  const unpairPlainTxt = mkText('Unpair', mkEl('div', {}, fakeBody));
+  const purchaseBtnTxt = mkText('Purchase', mkEl('button', {}, fakeBody));
+  const purchasePlainTxt = mkText('Purchase', mkEl('div', {}, fakeBody));
+
+  const walkNodes = (root, out = []) => {
+    for (const c of root.childNodes || []) {
+      out.push(c);
+      if (c.nodeType === 1) walkNodes(c, out);
+    }
+    return out;
+  };
+
+  const sandbox = {
+    window: null,
+    document: {
+      hidden: false,
+      title: 'Antigravity',
+      body: fakeBody,
+      head: fakeBody,
+      getElementById: () => null,
+      querySelectorAll: () => [],
+      createTreeWalker: (root, what, filter) => {
+        const list = walkNodes(root);
+        let idx = 0;
+        return {
+          currentNode: null,
+          nextNode() {
+            while (idx < list.length) {
+              const cand = list[idx++];
+              if (cand.nodeType === 1 && !(what & 1)) continue;
+              if (cand.nodeType === 3 && !(what & 4)) continue;
+              const verdict = filter?.acceptNode ? filter.acceptNode(cand) : 1;
+              if (verdict === 1) {
+                this.currentNode = cand;
+                return cand;
+              }
+            }
+            return null;
+          }
+        };
+      },
+      addEventListener() {},
+      removeEventListener() {}
+    },
+    NodeFilter: { SHOW_TEXT: 4, SHOW_ELEMENT: 1, FILTER_ACCEPT: 1, FILTER_REJECT: 2, FILTER_SKIP: 3 },
+    MutationObserver: MockObserver,
+    WeakMap,
+    Set,
+    Map,
+    requestAnimationFrame: (fn) => {
+      fn();
+      return 0;
+    },
+    cancelAnimationFrame: () => {},
+    setTimeout: () => 1,
+    clearTimeout: () => {}
+  };
+  sandbox.window = sandbox;
+  sandbox.window.top = sandbox.window;
+  sandbox.window.location = { protocol: 'https:', href: 'https://127.0.0.1:65121/' };
+
+  vm.runInNewContext(injectorSrc, sandbox);
+  sandbox.window.__AGI18N_BOOT__({
+    buildId: 'agi18n-zh-v112',
+    locale: 'zh-CN',
+    enabled: true,
+    customExemptions: [],
+    localeOptions: LOCALE_MENU_OPTIONS,
+    contextOverrides: zhSpec.contextOverrides,
+    patterns: zhSpec.patterns,
+    dict: zhDict
+  });
+
+  assert.equal(zoomTxt.nodeValue, '缩放 150%，重置为适应窗口');
+  assert.equal(autoDetailTxt.nodeValue, '打开「Daily Digest」自动化详情');
+  assert.equal(pluginUpdTxt.nodeValue, '3 个插件有可用更新');
+  assert.equal(autoUpdSetupTxt.nodeValue, '4 个已自动更新 · 1 个待配置');
+  assert.equal(updatedPausedTxt.nodeValue, '已更新 2 个插件；1 个已暂停待审查变更');
+  assert.equal(remoteActiveTxt.nodeValue, '远程连接中（2）');
+  assert.equal(remoteDevTxt.nodeValue, '已有 3 台远程设备连接到此电脑。');
+  assert.equal(connectedAgoTxt.nodeValue, '连接于 5 分钟前');
+  assert.equal(allowForTxt.nodeValue, '允许 15 分钟');
+  assert.equal(searchingDomTxt.nodeValue, '正在 github.com 中搜索「antigravity」');
+  assert.equal(priceTxt.nodeValue, `${zhDict.Cache}：$0.15 / 百万 Token`);
+  assert.equal(computerThinkTxt.nodeValue, '正在操作电脑 · 思考中（12 秒）…');
+  assert.equal(unpairBtnTxt.nodeValue, zhDict.Unpair);
+  assert.equal(unpairPlainTxt.nodeValue, 'Unpair');
+  assert.equal(purchaseBtnTxt.nodeValue, zhDict.Purchase);
+  assert.equal(purchasePlainTxt.nodeValue, 'Purchase');
+
+  // Hot-switch to Russian to verify 3-way Slavic pluralization on v1.12.0 counters
+  const ruSpec = getLocaleSpec('ru');
+  const ruDict = loadMergedDictionary('ru').merged;
+  sandbox.window.__AGI18N_BOOT__({
+    buildId: 'agi18n-ru-v112',
+    locale: 'ru',
+    enabled: true,
+    localeOptions: LOCALE_MENU_OPTIONS,
+    contextOverrides: ruSpec.contextOverrides,
+    patterns: ruSpec.patterns,
+    dict: ruDict
+  });
+  assert.equal(pluginUpdTxt.nodeValue, 'Доступно 3 обновления плагинов');
+  assert.equal(remoteDevTxt.nodeValue, 'К этому компьютеру подключено 3 удалённых устройства.');
+});

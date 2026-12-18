@@ -219,6 +219,16 @@ const DYNAMIC_KNOWN_PATTERNS = [
   /^Close\s+.+$/,
   /^Send feedback as\s+\S+@\S+$/i,
   /^[“"]?\d+\s+comments?\s+in\s+.+[”"]?$/i,
+  /^Zoom\s+\d+%,\s*reset to fit$/i,
+  /^Open\s+.+?\s+automation details$/i,
+  /^\d+\s+(?:plugin\s+)?updates?\s+available$/i,
+  /^\d+\s+(?:plugins?\s+)?auto-updated(?:\s*·\s*\d+\s+needs?\s+setup|\s+plugins?\s+needs?\s+setup)?$/i,
+  /^(?:Update all|Updated)\s+\d+\s+plugins?(?:;\s*\d+\s+paused to review changes)?$/i,
+  /^Remote active\s*\(\d+\)$/i,
+  /^\d+\s+remote\s+devices?\s+connected to this computer\.?$/i,
+  /^(?:Connected\s+\d+\s*(?:min|mins|hr|hrs|m|h)\s+ago|Expires in\s+.+|Allow for\s+\d+\s*(?:minute|minutes|hour|hours))$/i,
+  /^Using computer(?:\s*·\s*Thinking)?\s*\(\d+s\)(?:…|\.\.\.)?$/i,
+  /^(?:Input|Output|Cache):\s*.+?\s*\/\s*1M tokens$/i,
   /^(?:Gemini|Claude|GPT|Llama|Qwen|DeepSeek)\b/i
 ];
 
