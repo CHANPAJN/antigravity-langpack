@@ -173,7 +173,13 @@
     'Upload',
     'Verify',
     'Wait',
-    'Write'
+    'Write',
+    'Revert',
+    'Finish',
+    'Format',
+    'Subtle',
+    'Basic',
+    'Synced'
   ]);
 
   const PROTECTED_ARIA_LABELS = new Set(['Cancel']);
@@ -963,6 +969,74 @@
     }
     if (pat.newSurfaceWorkspace && (m = trimmed.match(/^New\s+(.+?)\s+Workspace$/i))) {
       return fillTpl(pat.newSurfaceWorkspace, { 0: lookupTerm(m[1]) });
+    }
+    if (
+      pat.hit5hLimitWeeklyNa &&
+      (m = trimmed.match(
+        /^You have hit your 5-hour limit,\s*so the weekly limit does not currently apply\.\s*Your 5-hour limit will refresh in\s+(.+?)\.?$/i
+      ))
+    ) {
+      return fillTpl(pat.hit5hLimitWeeklyNa, { 0: formatDurationLocalized(m[1], pat) });
+    }
+    if (pat.hit5hLimitRefresh && (m = trimmed.match(/^You have hit your 5-hour limit,\s*it will refresh in\s+(.+?)\.?$/i))) {
+      return fillTpl(pat.hit5hLimitRefresh, { 0: formatDurationLocalized(m[1], pat) });
+    }
+    if (
+      pat.hitWeeklyLimit5hNa &&
+      (m = trimmed.match(
+        /^You have hit your weekly limit,\s*the 5-hour limit does not currently apply\.\s*Your weekly limit will fully refresh in\s+(.+?)\.?$/i
+      ))
+    ) {
+      return fillTpl(pat.hitWeeklyLimit5hNa, { 0: formatDurationLocalized(m[1], pat) });
+    }
+    if (pat.hitWeeklyLimitRefresh && (m = trimmed.match(/^You have hit your weekly limit,\s*it refreshes in\s+(.+?)\.?$/i))) {
+      return fillTpl(pat.hitWeeklyLimitRefresh, { 0: formatDurationLocalized(m[1], pat) });
+    }
+    if (pat.dailyLimitRefreshesIn && (m = trimmed.match(/^Your daily limit refreshes in\s+(.+?)\.?$/i))) {
+      return fillTpl(pat.dailyLimitRefreshesIn, { 0: formatDurationLocalized(m[1], pat) });
+    }
+    if (
+      pat.agentsInAppCanAct &&
+      (m = trimmed.match(
+        /^Agents in\s+(.+?)\s+can act and make changes on your behalf\.\s*Review and verify their actions before relying on the results\.?$/i
+      ))
+    ) {
+      return fillTpl(pat.agentsInAppCanAct, { 0: m[1].trim() });
+    }
+    if (
+      pat.adjustPrefsNoAds &&
+      (m = trimmed.match(
+        /^Adjust preferences and agent behavior in Settings and add plugins from the Marketplace\.\s*(.+?)\s+doesn[’']t show ads,\s*and advertisers don[’']t influence responses\.?$/i
+      ))
+    ) {
+      return fillTpl(pat.adjustPrefsNoAds, { 0: m[1].trim() });
+    }
+    if (pat.helpUsImproveApp && (m = trimmed.match(/^Help us improve\s+(.+?)\.?$/i))) {
+      return fillTpl(pat.helpUsImproveApp, { 0: m[1].trim() });
+    }
+    if (pat.getEmailsAboutApp && (m = trimmed.match(/^Get emails with newsletters,\s*tips,\s*and other updates about\s+(.+?)\.?$/i))) {
+      return fillTpl(pat.getEmailsAboutApp, { 0: m[1].trim() });
+    }
+    if (pat.updateBundleAddRemove && (m = trimmed.match(/^Update\s*\(\+(\d+),\s*-(\d+)\)$/i))) {
+      return fillTpl(pat.updateBundleAddRemove, { 0: m[1], 1: m[2] });
+    }
+    if (pat.updateBundleAdd && (m = trimmed.match(/^Update\s*\(\+(\d+)\)$/i))) {
+      return fillTpl(pat.updateBundleAdd, { 0: m[1] });
+    }
+    if (pat.updateBundleRemove && (m = trimmed.match(/^Update\s*\(-(\d+)\)$/i))) {
+      return fillTpl(pat.updateBundleRemove, { 0: m[1] });
+    }
+    if (pat.updateToVersion && (m = trimmed.match(/^Update to\s+(v?\d[\w.+-]*)$/i))) {
+      return fillTpl(pat.updateToVersion, { 0: m[1].trim() });
+    }
+    if (pat.branchNoLongerExists && (m = trimmed.match(/^Branch\s+(.+?)\s+no longer exists\.?$/i))) {
+      return fillTpl(pat.branchNoLongerExists, { 0: m[1].trim() });
+    }
+    if (pat.browserBlockedDownloadOf && (m = trimmed.match(/^The browser blocked the download of\s+(.+?)\.?$/i))) {
+      return fillTpl(pat.browserBlockedDownloadOf, { 0: m[1].trim() });
+    }
+    if (pat.archiveTarget && (m = trimmed.match(/^Archive\s+(Project|Workspace|Conversation|Agent|Folder)$/i))) {
+      return fillTpl(pat.archiveTarget, { 0: lookupTerm(m[1]) });
     }
 
     if (/^(?:Explored|Edited|Ran)\b/i.test(trimmed)) {

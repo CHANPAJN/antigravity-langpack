@@ -2789,3 +2789,179 @@ test('v1.13.0 5,000+ entries milestone across all 15 locales & extended control 
   assert.equal(updateBtnTxt.nodeValue, zhDict.Update);
   assert.equal(updatePlainTxt.nodeValue, 'Update');
 });
+
+test('v1.14.0 Antigravity 2.43.0 & Insiders 20261223 UI strings, quota refresh templates, onboarding & scope locks work end-to-end', () => {
+  const zhSpec = getLocaleSpec('zh-CN');
+  const zhDict = loadMergedDictionary('zh-CN').merged;
+  assert.ok(Object.keys(zhDict).length >= 5529, `Expected >= 5529 zh-CN entries, got ${Object.keys(zhDict).length}`);
+
+  for (const key of [
+    'Before you get started',
+    'Know the security risks',
+    'Response Language',
+    'Build Rhythm',
+    'Share Activity',
+    'Saved memories',
+    'Add a marketplace',
+    'Remote Computer Permissions',
+    'Holiday reset gift',
+    'Request upgrade',
+    'New Custom Workspace'
+  ]) {
+    assert.equal(typeof zhDict[key], 'string', `zh-CN dictionary missing v1.14.0 key: ${key}`);
+    assert.ok(zhDict[key].length > 0, `zh-CN dictionary empty v1.14.0 value: ${key}`);
+  }
+
+  const vm = { runInNewContext: (code, ctx) => new Function('with(this) { ' + code + ' }').call(ctx) };
+  const injectorSrc = fs.readFileSync(path.join(PROJECT_ROOT, 'src', 'injector.js'), 'utf8');
+  class MockObserver {
+    observe() {}
+    disconnect() {}
+  }
+
+  const mkEl = (tag, attrs = {}, parent = null) => {
+    const attrMap = new Map(Object.entries(attrs));
+    const el = {
+      nodeType: 1,
+      tagName: tag.toUpperCase(),
+      isConnected: true,
+      parentElement: parent,
+      childNodes: [],
+      children: [],
+      get childElementCount() {
+        return this.children.length;
+      },
+      get textContent() {
+        return this.childNodes.map((c) => (c.nodeType === 3 ? c.nodeValue : c.textContent)).join('');
+      },
+      getAttribute: (k) => (attrMap.has(k) ? attrMap.get(k) : null),
+      setAttribute: (k, v) => attrMap.set(k, String(v)),
+      removeAttribute: (k) => attrMap.delete(k),
+      querySelectorAll: () => [],
+      closest(sel) {
+        let cur = this;
+        while (cur) {
+          if (sel.includes('button') && cur.tagName === 'BUTTON') return cur;
+          cur = cur.parentElement;
+        }
+        return null;
+      }
+    };
+    if (parent) {
+      parent.childNodes.push(el);
+      parent.children.push(el);
+    }
+    return el;
+  };
+  const mkText = (val, parent) => {
+    const tn = { nodeType: 3, nodeValue: val, isConnected: true, parentElement: parent };
+    parent.childNodes.push(tn);
+    return tn;
+  };
+
+  const fakeBody = mkEl('body');
+  const hit5hTxt = mkText('You have hit your 5-hour limit, it will refresh in 2h 15m', mkEl('span', {}, fakeBody));
+  const hit5hNaTxt = mkText(
+    'You have hit your 5-hour limit, so the weekly limit does not currently apply. Your 5-hour limit will refresh in 3h',
+    mkEl('span', {}, fakeBody)
+  );
+  const hitWeeklyTxt = mkText('You have hit your weekly limit, it refreshes in 4d', mkEl('span', {}, fakeBody));
+  const dailyTxt = mkText('Your daily limit refreshes in 6h', mkEl('span', {}, fakeBody));
+  const agentsActTxt = mkText(
+    'Agents in Antigravity can act and make changes on your behalf. Review and verify their actions before relying on the results.',
+    mkEl('span', {}, fakeBody)
+  );
+  const bundleDiffTxt = mkText('Update (+2, -1)', mkEl('button', {}, fakeBody));
+  const updVerTxt = mkText('Update to v2.1.0', mkEl('button', {}, fakeBody));
+  const branchGoneTxt = mkText('Branch feat/demo no longer exists', mkEl('span', {}, fakeBody));
+  const blockedDlTxt = mkText('The browser blocked the download of report.pdf', mkEl('span', {}, fakeBody));
+  const archiveProjTxt = mkText('Archive Project', mkEl('button', {}, fakeBody));
+  const revertBtnTxt = mkText('Revert', mkEl('button', {}, fakeBody));
+  const revertPlainTxt = mkText('Revert', mkEl('div', {}, fakeBody));
+  const finishBtnTxt = mkText('Finish', mkEl('button', {}, fakeBody));
+  const finishPlainTxt = mkText('Finish', mkEl('div', {}, fakeBody));
+
+  const walkNodes = (root, out = []) => {
+    for (const c of root.childNodes || []) {
+      out.push(c);
+      if (c.nodeType === 1) walkNodes(c, out);
+    }
+    return out;
+  };
+
+  const sandbox = {
+    window: null,
+    document: {
+      hidden: false,
+      title: 'Antigravity',
+      body: fakeBody,
+      head: fakeBody,
+      getElementById: () => null,
+      querySelectorAll: () => [],
+      createTreeWalker: (root, what, filter) => {
+        const list = walkNodes(root);
+        let idx = 0;
+        return {
+          currentNode: null,
+          nextNode() {
+            while (idx < list.length) {
+              const cand = list[idx++];
+              if (cand.nodeType === 1 && !(what & 1)) continue;
+              if (cand.nodeType === 3 && !(what & 4)) continue;
+              const verdict = filter?.acceptNode ? filter.acceptNode(cand) : 1;
+              if (verdict === 1) {
+                this.currentNode = cand;
+                return cand;
+              }
+            }
+            return null;
+          }
+        };
+      },
+      addEventListener() {},
+      removeEventListener() {}
+    },
+    NodeFilter: { SHOW_TEXT: 4, SHOW_ELEMENT: 1, FILTER_ACCEPT: 1, FILTER_REJECT: 2, FILTER_SKIP: 3 },
+    MutationObserver: MockObserver,
+    WeakMap,
+    Set,
+    Map,
+    requestAnimationFrame: (fn) => {
+      fn();
+      return 0;
+    },
+    cancelAnimationFrame: () => {},
+    setTimeout: () => 1,
+    clearTimeout: () => {}
+  };
+  sandbox.window = sandbox;
+  sandbox.window.top = sandbox.window;
+  sandbox.window.location = { protocol: 'https:', href: 'https://127.0.0.1:65123/' };
+
+  vm.runInNewContext(injectorSrc, sandbox);
+  sandbox.window.__AGI18N_BOOT__({
+    buildId: 'agi18n-zh-v114',
+    locale: 'zh-CN',
+    enabled: true,
+    customExemptions: [],
+    localeOptions: LOCALE_MENU_OPTIONS,
+    contextOverrides: zhSpec.contextOverrides,
+    patterns: zhSpec.patterns,
+    dict: zhDict
+  });
+
+  assert.equal(hit5hTxt.nodeValue, '你已用完 5 小时额度，将在 2 小时 15 分钟后刷新');
+  assert.equal(hit5hNaTxt.nodeValue, '你已用完 5 小时额度，因此当前不适用周额度限制。你的 5 小时额度将在 3 小时后刷新');
+  assert.equal(hitWeeklyTxt.nodeValue, '你已用完本周额度，将在 4 天后刷新');
+  assert.equal(dailyTxt.nodeValue, '你的每日额度将在 6 小时后刷新');
+  assert.equal(agentsActTxt.nodeValue, 'Antigravity 中的智能体可以代表你执行操作并进行更改。在依赖结果之前，请先审查并核实其操作。');
+  assert.equal(bundleDiffTxt.nodeValue, '更新 (+2, -1)');
+  assert.equal(updVerTxt.nodeValue, '更新至 v2.1.0');
+  assert.equal(branchGoneTxt.nodeValue, '分支 feat/demo 已不存在');
+  assert.equal(blockedDlTxt.nodeValue, '浏览器已阻止下载 report.pdf');
+  assert.equal(archiveProjTxt.nodeValue, `归档${zhDict.Project}`);
+  assert.equal(revertBtnTxt.nodeValue, zhDict.Revert);
+  assert.equal(revertPlainTxt.nodeValue, 'Revert');
+  assert.equal(finishBtnTxt.nodeValue, zhDict.Finish);
+  assert.equal(finishPlainTxt.nodeValue, 'Finish');
+});
